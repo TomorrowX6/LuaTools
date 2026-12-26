@@ -29,6 +29,7 @@ public class AzusaDbServiceTests
     public void SourceMeta_DefaultsToAzusaDbFirst()
     {
         Assert.Equal("https://db.000.moe", AppConfig.AzusaDbBaseUrl);
+        Assert.Equal("https://github.com/TomorrowX6/LuaTools", AppConfig.GithubReleasesRepo);
         Assert.True(SourceMeta.IsAzusaDb(AzusaDbService.SourceName));
         Assert.True(SourceMeta.Get(AzusaDbService.SourceName).RequiresUserKey);
 

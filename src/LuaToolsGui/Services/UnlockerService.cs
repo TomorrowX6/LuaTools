@@ -27,7 +27,7 @@ public class UnlockerService(SteamService steam, SettingsService settings, Cache
     /// <summary>BetterSteamTools publishes its version + payload hash here instead of via the releases
     /// API. See <see cref="FetchUpdateManifestAsync"/>.</summary>
     private const string BstManifestUrl =
-        "https://raw.githubusercontent.com/madoiscool/BetterSteamTools/refs/heads/updates/opensteamtool/latest.toml";
+        "https://raw.githubusercontent.com/TomorrowX6/BetterSteamTools/refs/heads/updates/opensteamtool/latest.toml";
 
     public IReadOnlyList<ModeDefinition> Modes { get; } =
     [
@@ -37,7 +37,7 @@ public class UnlockerService(SteamService steam, SettingsService settings, Cache
         new(UnlockerMode.Bst, "BetterSteamTools",
             Description: Resources.Strings.Mode_Desc_Bst,
             Kind: ModeKind.Zip,
-            Owner: "madoiscool", Repo: "BetterSteamTools",
+            Owner: "TomorrowX6", Repo: "BetterSteamTools",
             FixedTag: null,
             PlaceFiles: ["dwmapi.dll", "xinput1_4.dll", "OpenSteamTool.dll"],
             ZipAssetPattern: "OpenSteamTool-{version}-Release.zip",

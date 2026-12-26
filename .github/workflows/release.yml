@@ -1,10 +1,11 @@
 name: Release
 
+# Triggered either by pushing a v* tag (e.g. v1.4.0) or manually from
 # Actions tab -> Release -> Run workflow -> type the version (e.g. 1.4.0).
-# Runs the tests, publishes + packs (as build-release.ps1 does locally), uploads the Velopack release as a DRAFT v<version>
-# with placeholder notes. Write the notes on GitHub, then hit Publish: that creates the tag on the
-# commit you ran it from, and only then do users get the update.
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       version:
@@ -20,7 +21,7 @@ jobs:
     env:
       # NOT "VERSION": MSBuild reads env vars as properties, so VERSION=v1.3.4 became the test
       # project's package version and broke its restore (MSB4181, no other error).
-      RELEASE_VERSION: ${{ inputs.version }}
+      RELEASE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -64,9 +65,12 @@ jobs:
         run: |
           $v = $env:RELEASE_VERSION.TrimStart('v')
           vpk upload github --outputDir Releases --repoUrl "https://github.com/${{ github.repository }}" `
-            --token $env:GH_TOKEN --tag "v$v" --releaseName "v$v" --targetCommitish "${{ github.sha }}"
+            --token $env:GH_TOKEN --tag "v$v" --releaseName "v$v" --targetCommitish "${{ github.sha }}" `
+            --merge --publish
           if ($LASTEXITCODE -ne 0) { throw "vpk upload failed ($LASTEXITCODE)" }
 
-      - name: Placeholder notes
+      - name: Release notes
         shell: bash
-        run: gh release edit "v${RELEASE_VERSION#v}" --notes "Release notes loading 👀"
+        run: |
+          NOTES="$(git log -1 --pretty=format:"- %s%n%b")"
+          gh release edit "v${RELEASE_VERSION#v}" --notes "$NOTES"
