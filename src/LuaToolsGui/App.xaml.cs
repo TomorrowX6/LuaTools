@@ -36,7 +36,6 @@ public partial class App : Application
                 services.AddSingleton<Services.AppInfo.LaunchOptionsService>();
                 services.AddSingleton<LuaInstaller>();
                 services.AddSingleton<SteamLibraryService>();
-                services.AddSingleton<DonateKeysService>();
                 services.AddSingleton<AnalyticsService>();
                 services.AddSingleton<GithubProxy>();
                 services.AddSingleton<HardwareAppIdService>();
@@ -53,10 +52,9 @@ public partial class App : Application
                 services.AddSingleton<UnlockerService>();
                 services.AddSingleton<PluginInstallerService>();
                 services.AddTransient<DropInstallViewModel>(); // one per page (Home, Add)
+                services.AddSingleton<AzusaDbService>();
                 services.AddSingleton<AuthService>();
                 services.AddSingleton<LuaToolsApiClient>();
-                services.AddSingleton<AzusaDbService>();
-                services.AddSingleton<HubcapService>();
                 services.AddSingleton<UpdateService>();
                 // Central download queue. Singleton + hosted service (same pattern as HttpServerService
                 // below): the hosted lifetime runs the scheduler pump, and view models resolve the same
@@ -535,9 +533,6 @@ public partial class App : Application
         // updates to a STRICTLY HIGHER version, so every release must bump --packVersion.)
         if (Program.SessionTrayLock)
             _ = RunUpdateFlowAsync();
-
-        // Background, non-blocking key donation (runs only when the setting is on; silent + deduped).
-        _ = _host.Services.GetRequiredService<DonateKeysService>().SendPendingKeysIfEnabledAsync();
 
         // Anonymous app-launch ping (Umami). Fire-and-forget; never blocks.
         _ = _host.Services.GetRequiredService<AnalyticsService>().TrackAppLaunchAsync();

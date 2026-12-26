@@ -9,24 +9,21 @@
     xmlns:vm="clr-namespace:LuaToolsGui.ViewModels"
     d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
     TextElement.Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-        mc:Ignorable="d">
+    mc:Ignorable="d">
 
     <UserControl.Resources>
-        <!-- Section card: one bordered container that groups a section's rows. -->
         <Style x:Key="SettingsCard" TargetType="Border">
             <Setter Property="Background" Value="#08FFFFFF" />
             <Setter Property="BorderBrush" Value="#12FFFFFF" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
         </Style>
-        <!-- Section header (small grey uppercase label above each card). -->
         <Style x:Key="SectionHeader" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,24,0,8" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="#9ca3af" />
         </Style>
-        <!-- Thin divider between rows inside a card. -->
         <Style x:Key="RowDivider" TargetType="Border">
             <Setter Property="Height" Value="1" />
             <Setter Property="Background" Value="#10FFFFFF" />
@@ -41,108 +38,80 @@
                 FontWeight="Bold"
                 Text="{x:Static res:Strings.Settings_Title}" />
 
-            <!-- Account -->
+            <!-- Account (GitHub OAuth via db.000.moe) -->
             <TextBlock
                 Margin="0,20,0,8"
                 Style="{StaticResource SectionHeader}"
                 Text="{x:Static res:Strings.Settings_Section_Account}" />
-            <!-- One card holds the account row(s) + the lua.tools hint. -->
             <Border Style="{StaticResource SettingsCard}">
                 <StackPanel>
-                    <!-- Signed-in account -->
+                    <!-- Signed-in GitHub account + daily quota -->
                     <StackPanel
                         Margin="14,12"
                         Visibility="{Binding IsRealUser, Converter={StaticResource BoolToVis}}">
-                    <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Border
-                        Width="40"
-                        Height="40"
-                        CornerRadius="20">
-                        <Border.Background>
-                            <ImageBrush ImageSource="{Binding AvatarUrl}" Stretch="UniformToFill" />
-                        </Border.Background>
-                    </Border>
-                    <StackPanel
-                        Grid.Column="1"
-                        Margin="12,0"
-                        VerticalAlignment="Center">
-                        <TextBlock
-                            FontSize="14"
-                            FontWeight="SemiBold"
-                            Text="{Binding DisplayName}" />
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="#6b7280"
-                            Text="{Binding Email}" />
-                    </StackPanel>
-                        <ui:Button
-                            Grid.Column="2"
-                            Command="{Binding SignOutCommand}"
-                            Content="{x:Static res:Strings.Settings_SignOut}"
-                            Icon="{ui:SymbolIcon SignOut24}" />
-                    </Grid>
-
-                    <!-- Bot-provisioned: prompt to re-link the full lua.tools account. -->
-                    <Border
-                        Margin="0,10,0,0"
-                        Padding="12"
-                        Background="#1Aeab308"
-                        BorderBrush="#33eab308"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Visibility="{Binding ShowBotLinkBanner, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock
-                                        FontWeight="SemiBold"
-                                        Text="{x:Static res:Strings.Settings_BotLink_Title}" />
-                                    <TextBlock
-                                        Margin="0,2,0,0"
-                                        FontSize="12"
-                                        Foreground="#9ca3af"
-                                        Text="{x:Static res:Strings.Settings_BotLink_Body}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                                <ui:Button
-                                    Grid.Column="1"
-                                    Margin="8,0,0,0"
-                                    VerticalAlignment="Top"
-                                    Command="{Binding DismissBotBannerCommand}"
-                                    Content="{x:Static res:Strings.Settings_BotLink_Dismiss}" />
-                            </Grid>
-                            <StackPanel Margin="0,10,0,0" Orientation="Horizontal">
-                                <ui:TextBox
-                                    Width="120"
-                                    CharacterCasing="Upper"
-                                    MaxLength="6"
-                                    PlaceholderText="{x:Static res:Strings.Settings_BotCode_Placeholder}"
-                                    Text="{Binding CodeInput, UpdateSourceTrigger=PropertyChanged}" />
-                                <ui:Button
-                                    Margin="8,0,0,0"
-                                    Command="{Binding SignInWithCodeCommand}"
-                                    Content="{x:Static res:Strings.Settings_BotCode_Redeem}"
-                                    Icon="{ui:SymbolIcon Link24}"
-                                    IsEnabled="{Binding CanRedeemCode}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border
+                                Width="40"
+                                Height="40"
+                                CornerRadius="20">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding AvatarUrl}" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <StackPanel
+                                Grid.Column="1"
+                                Margin="12,0"
+                                VerticalAlignment="Center">
+                                <TextBlock
+                                    FontSize="14"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding DisplayName}" />
+                                <TextBlock
+                                    FontSize="12"
+                                    Foreground="#6b7280"
+                                    Text="{Binding Email}" />
                             </StackPanel>
-                            <TextBlock
-                                Margin="0,8,0,0"
-                                FontSize="11.5"
-                                Foreground="#f87171"
-                                Text="{Binding CodeError}"
-                                TextWrapping="Wrap"
-                                Visibility="{Binding CodeError, Converter={StaticResource NullToCollapsed}}" />
-                        </StackPanel>
-                    </Border>
+                            <ui:Button
+                                Grid.Column="2"
+                                Margin="0,0,8,0"
+                                Appearance="Secondary"
+                                Command="{Binding RefreshQuotaCommand}"
+                                Content="{x:Static res:Strings.Settings_HubcapRefresh}"
+                                Icon="{ui:SymbolIcon ArrowSync24}" />
+                            <ui:Button
+                                Grid.Column="3"
+                                Command="{Binding SignOutCommand}"
+                                Content="{x:Static res:Strings.Settings_SignOut}"
+                                Icon="{ui:SymbolIcon SignOut24}" />
+                        </Grid>
+
+                        <Border
+                            Margin="0,12,0,0"
+                            Padding="12"
+                            Background="#08FFFFFF"
+                            BorderBrush="#12FFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="6">
+                            <StackPanel>
+                                <ProgressBar
+                                    Height="6"
+                                    IsIndeterminate="{Binding AccountStatsPending}"
+                                    Maximum="1"
+                                    Minimum="0"
+                                    Value="{Binding AccountUsagePercent, Mode=OneWay}" />
+                                <TextBlock
+                                    Margin="0,8,0,0"
+                                    FontSize="13"
+                                    Text="{Binding AccountStatsText}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
 
                     <!-- Guest -->
@@ -150,7 +119,6 @@
                         Margin="14,12"
                         Visibility="{Binding IsGuest, Converter={StaticResource BoolToVis}}">
 
-                        <!-- Login-required banner: shown when redirected from a protected action. -->
                         <Border
                             Margin="0,0,0,10"
                             Padding="12"
@@ -200,232 +168,42 @@
                                     Foreground="#6b7280"
                                     Text="{x:Static res:Strings.Settings_GuestHint}" />
                             </StackPanel>
-                            <ui:Button
-                                Grid.Column="1"
-                                Appearance="Primary"
-                                Command="{Binding SignInCommand}"
-                                Content="{x:Static res:Strings.Settings_SignInDiscord}"
-                                Icon="{ui:SymbolIcon Person24}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <ui:Button
+                                    Appearance="Primary"
+                                    Command="{Binding SignInCommand}"
+                                    Content="{x:Static res:Strings.Settings_SignInDiscord}"
+                                    Icon="{ui:SymbolIcon Person24}"
+                                    Visibility="{Binding IsSigningIn, Converter={StaticResource InverseBoolToVis}}" />
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Visibility="{Binding IsSigningIn, Converter={StaticResource BoolToVis}}">
+                                    <ui:ProgressRing Width="16" Height="16" IsIndeterminate="True" />
+                                    <TextBlock
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Center"
+                                        FontSize="12"
+                                        Foreground="#9ca3af"
+                                        Text="{x:Static res:Strings.Nav_WaitingForBrowser}" />
+                                </StackPanel>
+                            </StackPanel>
                         </Grid>
 
-                        <!-- Discord bot code: redeem a /login code without the browser flow. -->
-                        <Border Style="{StaticResource RowDivider}" Margin="0,12,0,0" />
-                        <TextBlock
-                            Margin="0,12,0,0"
-                            FontSize="12"
-                            Foreground="#9ca3af"
-                            Text="{x:Static res:Strings.Settings_BotCode_Hint}" />
-                        <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
-                            <ui:TextBox
-                                Width="120"
-                                CharacterCasing="Upper"
-                                MaxLength="6"
-                                PlaceholderText="{x:Static res:Strings.Settings_BotCode_Placeholder}"
-                                Text="{Binding CodeInput, UpdateSourceTrigger=PropertyChanged}" />
-                            <ui:Button
-                                Margin="8,0,0,0"
-                                Command="{Binding SignInWithCodeCommand}"
-                                Content="{x:Static res:Strings.Settings_BotCode_Redeem}"
-                                Icon="{ui:SymbolIcon Key24}"
-                                IsEnabled="{Binding CanRedeemCode}" />
-                        </StackPanel>
                         <TextBlock
                             Margin="0,8,0,0"
                             FontSize="11.5"
                             Foreground="#f87171"
-                            Text="{Binding CodeError}"
+                            Text="{Binding SignInError}"
                             TextWrapping="Wrap"
-                            Visibility="{Binding CodeError, Converter={StaticResource NullToCollapsed}}" />
+                            Visibility="{Binding SignInError, Converter={StaticResource NullToCollapsed}}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
-            <!-- AzusaDB (db.000.moe) API key (Default Source) -->
-            <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_Section_AzusaDb}" />
-            <Border Style="{StaticResource SettingsCard}">
-                <StackPanel Margin="14,12">
-                    <StackPanel Visibility="{Binding AzusaDbIsKeyConfigured, Converter={StaticResource BoolToVis}}">
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ui:Button
-                                HorizontalAlignment="Left"
-                                Appearance="Secondary"
-                                Command="{Binding RefreshAzusaDbStatsCommand}"
-                                Content="{x:Static res:Strings.Settings_HubcapRefresh}"
-                                Icon="{ui:SymbolIcon ArrowSync24}" />
-                            <ui:Button
-                                Grid.Column="1"
-                                Command="{Binding ClearAzusaDbKeyCommand}"
-                                Content="{x:Static res:Strings.Settings_HubcapClear}"
-                                Icon="{ui:SymbolIcon Dismiss24}" />
-                        </Grid>
-                        <Border Margin="0,0,0,10" Padding="12" Background="#08FFFFFF" BorderBrush="#12FFFFFF" BorderThickness="1" CornerRadius="6"
-                                Visibility="{Binding ShowAzusaDbStats, Converter={StaticResource BoolToVis}}">
-                            <StackPanel>
-                                <ProgressBar
-                                    Height="6"
-                                    IsIndeterminate="{Binding AzusaDbStatsPending}"
-                                    Maximum="1"
-                                    Minimum="0"
-                                    Value="{Binding AzusaDbUsagePercent, Mode=OneWay}" />
-                                <TextBlock Margin="0,8,0,0" FontSize="13"
-                                           Text="{Binding AzusaDbStatsText}"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-
-                    <StackPanel Visibility="{Binding AzusaDbIsKeyConfigured, Converter={StaticResource InverseBoolToVis}}">
-                        <TextBlock
-                            FontSize="13"
-                            FontWeight="Medium"
-                            Text="{x:Static res:Strings.Settings_AzusaDbKey}" />
-                        <TextBlock
-                            Margin="0,4,0,0"
-                            FontSize="12"
-                            Foreground="#6b7280"
-                            Text="{x:Static res:Strings.Settings_AzusaDbKey_Hint}"
-                            TextWrapping="Wrap" />
-                        <Grid Margin="0,8,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ui:TextBox
-                                FontFamily="Consolas"
-                                PlaceholderText="{x:Static res:Strings.Settings_AzusaDbKeyPlaceholder}"
-                                Text="{Binding AzusaDbKeyInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <ui:Button
-                                Grid.Column="1"
-                                Margin="8,0,0,0"
-                                Appearance="Primary"
-                                Command="{Binding ValidateAndSaveAzusaDbKeyCommand}"
-                                Content="{x:Static res:Strings.Settings_HubcapValidate}"
-                                IsEnabled="{Binding CanEditAzusaDbKey}" />
-                        </Grid>
-                        <TextBlock
-                            Margin="0,8,0,0"
-                            FontSize="12"
-                            Foreground="{Binding AzusaDbKeyStatusColor}"
-                            Text="{Binding AzusaDbKeyStatus}"
-                            TextWrapping="Wrap"
-                            Visibility="{Binding AzusaDbKeyStatus, Converter={StaticResource NullToCollapsed}}" />
-                        <TextBlock
-                            Margin="0,8,0,0"
-                            FontSize="12"
-                            Foreground="#6b7280">
-                            <Run Text="{x:Static res:Strings.Settings_HubcapGetKey}" />
-                            <Hyperlink Command="{Binding OpenAzusaDbCommand}" Foreground="#22d3ee">db.000.moe</Hyperlink>
-                        </TextBlock>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
-            <!-- Hubcap API key -->
-            <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_Section_Hubcap}" />
-            <Border Style="{StaticResource SettingsCard}">
-                <StackPanel Margin="14,12">
-                    <!-- Active key: stats card -->
-                    <StackPanel Visibility="{Binding HubcapIsKeyConfigured, Converter={StaticResource BoolToVis}}">
-                        <!-- Active badge + Refresh -->
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ui:Button
-                                HorizontalAlignment="Left"
-                                Appearance="Secondary"
-                                Command="{Binding RefreshHubcapStatsCommand}"
-                                Content="{x:Static res:Strings.Settings_HubcapRefresh}"
-                                Icon="{ui:SymbolIcon ArrowSync24}" />
-                            <ui:Button
-                                Grid.Column="1"
-                                Command="{Binding ClearHubcapKeyCommand}"
-                                Content="{x:Static res:Strings.Settings_HubcapClear}"
-                                Icon="{ui:SymbolIcon Dismiss24}" />
-                        </Grid>
-                        <!-- Usage progress card -->
-                        <Border Margin="0,0,0,10" Padding="12" Background="#08FFFFFF" BorderBrush="#12FFFFFF" BorderThickness="1" CornerRadius="6"
-                                Visibility="{Binding ShowHubcapStats, Converter={StaticResource BoolToVis}}">
-                            <StackPanel>
-                                <!-- Real ProgressBar (Fluent-styled, same as PluginView/ModeView/FixesView).
-                                     HubcapUsagePercent is 0.0–1.0, so Maximum="1"; ProgressBar clamps past it.
-                                     Indeterminate (animated) until stats load, so the card is never blank. -->
-                                <ProgressBar
-                                    Height="6"
-                                    IsIndeterminate="{Binding HubcapStatsPending}"
-                                    Maximum="1"
-                                    Minimum="0"
-                                    Value="{Binding HubcapUsagePercent, Mode=OneWay}" />
-                                <TextBlock Margin="0,8,0,0" FontSize="13"
-                                           Text="{Binding HubcapStatsText}"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-
-                    <!-- Key input: only while NO key is saved. Once configured, the Refresh/Clear buttons +
-                         usage card above are the whole story; "Clear" is how you swap keys (it resets
-                         HubcapIsKeyConfigured, bringing this block back). The onboarding copy below reads
-                         wrong when a key already exists, hence the collapse. -->
-                    <StackPanel Visibility="{Binding HubcapIsKeyConfigured, Converter={StaticResource InverseBoolToVis}}">
-                        <TextBlock
-                            FontSize="13"
-                            FontWeight="Medium"
-                            Text="{x:Static res:Strings.Settings_HubcapKey}" />
-                        <TextBlock
-                            Margin="0,4,0,0"
-                            FontSize="12"
-                            Foreground="#6b7280"
-                            Text="{x:Static res:Strings.Settings_HubcapKey_Hint}"
-                            TextWrapping="Wrap" />
-                        <Grid Margin="0,8,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ui:TextBox
-                                FontFamily="Consolas"
-                                PlaceholderText="{x:Static res:Strings.Settings_HubcapKeyPlaceholder}"
-                                Text="{Binding HubcapKeyInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <ui:Button
-                                Grid.Column="1"
-                                Margin="8,0,0,0"
-                                Appearance="Primary"
-                                Command="{Binding ValidateAndSaveHubcapKeyCommand}"
-                                Content="{x:Static res:Strings.Settings_HubcapValidate}"
-                                IsEnabled="{Binding CanEditHubcapKey}" />
-                        </Grid>
-                        <!-- Error text (only ever set by the two ValidateAndSaveHubcapKeyAsync failure paths,
-                             so it can never be orphaned by this collapse). -->
-                        <TextBlock
-                            Margin="0,8,0,0"
-                            FontSize="12"
-                            Foreground="{Binding HubcapKeyStatusColor}"
-                            Text="{Binding HubcapKeyStatus}"
-                            TextWrapping="Wrap"
-                            Visibility="{Binding HubcapKeyStatus, Converter={StaticResource NullToCollapsed}}" />
-                        <!-- "Get a key" link -->
-                        <TextBlock
-                            Margin="0,8,0,0"
-                            FontSize="12"
-                            Foreground="#6b7280">
-                            <Run Text="{x:Static res:Strings.Settings_HubcapGetKey}" />
-                            <Hyperlink Command="{Binding OpenHubcapCommand}" Foreground="#a78bfa">hubcapmanifest.com</Hyperlink>
-                        </TextBlock>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
-            <!-- Install behavior (Auto Update Apps + FastFetch) -->
+            <!-- Install behavior -->
             <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_Section_Install}" />
             <Border Style="{StaticResource SettingsCard}">
                 <StackPanel>
-                    <!-- Auto Update Apps -->
                     <Grid Margin="14,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -450,7 +228,6 @@
                             IsChecked="{Binding AutoUpdateApps, Mode=TwoWay}" />
                     </Grid>
                     <Border Style="{StaticResource RowDivider}" />
-                    <!-- FastFetch (same persisted setting as the Add screen's toggle) -->
                     <Grid Margin="14,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -475,7 +252,6 @@
                             IsChecked="{Binding FastFetch, Mode=TwoWay}" />
                     </Grid>
                     <Border Style="{StaticResource RowDivider}" />
-                    <!-- Default download source (AzusaDB by default) -->
                     <StackPanel Margin="14,12">
                         <TextBlock
                             FontSize="13"
@@ -498,11 +274,10 @@
                 </StackPanel>
             </Border>
 
-            <!-- General (language) -->
+            <!-- General -->
             <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_Section_General}" />
             <Border Style="{StaticResource SettingsCard}">
                 <StackPanel>
-                    <!-- Language -->
                     <StackPanel Margin="14,12">
                         <TextBlock
                             FontSize="13"
@@ -523,7 +298,6 @@
                             TextWrapping="Wrap" />
                     </StackPanel>
                     <Border Style="{StaticResource RowDivider}" />
-                    <!-- DNS resolution. Defaults to Automatic; see AppHttp for what each mode does. -->
                     <StackPanel Margin="14,12">
                         <TextBlock
                             FontSize="13"
@@ -601,7 +375,6 @@
             <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_Section_Startup}" />
             <Border Style="{StaticResource SettingsCard}">
                 <StackPanel>
-                    <!-- Start with Windows -->
                     <Grid Margin="14,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -626,7 +399,6 @@
                             IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
                     </Grid>
                     <Border Style="{StaticResource RowDivider}" />
-                    <!-- Minimize to System Tray -->
                     <Grid Margin="14,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -653,35 +425,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- Community -->
-            <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_Section_Community}" />
-            <Border Style="{StaticResource SettingsCard}">
-                <Grid Margin="14,12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock
-                            FontSize="13"
-                            FontWeight="Medium"
-                            Text="{x:Static res:Strings.Settings_DonateKeys}" />
-                        <TextBlock
-                            Margin="0,4,0,0"
-                            FontSize="12"
-                            Foreground="#6b7280"
-                            Text="{x:Static res:Strings.Settings_DonateKeys_Hint}"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                    <ui:ToggleSwitch
-                        Grid.Column="1"
-                        Margin="12,0,0,0"
-                        VerticalAlignment="Center"
-                        IsChecked="{Binding DonateKeys, Mode=TwoWay}" />
-                </Grid>
-            </Border>
-
-            <!-- About: running version + manual update check (auto-update only runs on Steam-launched starts) -->
+            <!-- About -->
             <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_Section_About}" />
             <Border Style="{StaticResource SettingsCard}">
                 <Grid Margin="14,12">

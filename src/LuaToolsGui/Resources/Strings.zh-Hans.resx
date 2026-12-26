@@ -67,7 +67,7 @@
   <data name="Nav_Fixes" xml:space="preserve"><value>修复</value></data>
   <data name="Nav_RestartSteam" xml:space="preserve"><value>重启 Steam</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>设置</value></data>
-  <data name="Nav_SignInDiscord" xml:space="preserve"><value>使用 Discord 登录</value></data>
+  <data name="Nav_SignInDiscord" xml:space="preserve"><value>使用 GitHub 登录</value></data>
   <data name="Nav_WaitingForBrowser" xml:space="preserve"><value>正在等待浏览器…</value></data>
   <data name="Nav_Footer_Guest" xml:space="preserve"><value>访客浏览中</value></data>
   <data name="Nav_Footer_LoggedIn" xml:space="preserve"><value>已登录</value></data>
@@ -83,7 +83,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>退出登录</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>以访客身份浏览</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>登录以下载清单和 DLC 解锁</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>使用 Discord 登录</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>使用 GitHub 登录</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>有代码吗？在 Discord 中运行 /login 并在此输入。</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>兑换</value></data>
@@ -348,7 +348,7 @@
   <data name="Fixes_Count" xml:space="preserve"><value>{0} 个修复</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>无法加载修复——请检查你的网络连接。</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>暂无可用的修复。</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>使用 Discord 登录以下载修复。</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>使用 GitHub 登录以下载修复。</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>需要登录</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>下载失败</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>出了点问题——请重试。</value></data>
@@ -392,8 +392,8 @@
   <data name="Add_Generating" xml:space="preserve"><value>正在生成…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>将 .lua 放入 steam\config\stplug-in——确保也已添加本体游戏。这会计入你的每日上限（25/天）。</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>已经有文件了？</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>使用 Discord 登录以查看 DLC 解锁。</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>使用 Discord 登录以下载。</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>使用 GitHub 登录以查看 DLC 解锁。</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>使用 GitHub 登录以下载。</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>无法确定此 DLC 的本体游戏</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>出了点问题——请检查你的网络连接后重试。</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>下载失败——请检查你的网络连接后重试。</value></data>
@@ -694,8 +694,8 @@
   <data name="Settings_DefaultSource" xml:space="preserve"><value>默认下载源</value></data>
   <data name="Settings_DefaultSource_Hint" xml:space="preserve"><value>在来源列表中排在最前，并由 FastFetch 优先选用</value></data>
   <data name="Settings_DefaultSource_Auto" xml:space="preserve"><value>自动（lua.tools）</value></data>
-  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>需要 AzusaDB 密钥</value></data>
-  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>在设置中填写你的 AzusaDB API 密钥以解锁 db.000.moe</value></data>
+  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>请使用 GitHub 登录</value></data>
+  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>在设置中使用 GitHub 登录以解锁 db.000.moe</value></data>
   <data name="AzusaDb_Err_InvalidKey" xml:space="preserve"><value>你的 AzusaDB 密钥无效或已被停用。</value></data>
   <data name="AzusaDb_Err_LimitReached" xml:space="preserve"><value>已达到每日 AzusaDB 限额。</value></data>
   <data name="AzusaDb_Err_NoLua" xml:space="preserve"><value>AzusaDB 暂无此应用的 Lua 文件。</value></data>

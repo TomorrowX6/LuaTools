@@ -17,8 +17,7 @@ namespace LuaToolsGui.Services.Downloads;
 public class ManifestJobFactory(
     LuaToolsApiClient api,
     AzusaDbService azusaDb,
-    HubcapService hubcap,
-    SettingsService settings,
+    AuthService auth,
     LuaInstaller installer,
     SteamLibraryService library,
     CoverCache covers,
@@ -30,7 +29,7 @@ public class ManifestJobFactory(
 {
     // ── Job builders ─────────────────────────────────────────────────
 
-    /// <summary>A base-game manifest/lua from a named source (AzusaDB &amp; Hubcap use the user's own key).</summary>
+    /// <summary>A base-game manifest/lua from a named source (AzusaDB uses the signed-in GitHub session key).</summary>
     public DownloadJob CreateManifestJob(
         long appId, string? gameName, string sourceName, bool needsKey,
         Func<DownloadedFile, DownloadItem, CancellationToken, Task<bool>>? confirm = null,
@@ -38,7 +37,7 @@ public class ManifestJobFactory(
         Action? onReveal = null)
     {
         string title = gameName ?? appId.ToString();
-        bool isAzusaDb = SourceMeta.IsAzusaDb(sourceName);
+        bool isAzusaDb = SourceMeta.IsAzusaDb(sourceName) || needsKey;
         return new DownloadJob(
             DownloadKind.Manifest,
             $"manifest:{appId}",
@@ -47,10 +46,8 @@ public class ManifestJobFactory(
             SourceMeta.Get(sourceName).DisplayName ?? sourceName,
             covers.GetLocalPath(appId),
             (_, progress, ct) => isAzusaDb
-                ? azusaDb.DownloadLuaAsync(appId.ToString(), settings.AzusaDbApiKey ?? "", progress, ct)
-                : needsKey
-                    ? hubcap.DownloadManifestAsync(appId.ToString(), settings.HubcapApiKey ?? "", progress, ct)
-                    : api.DownloadManifestAsync(appId.ToString(), sourceName, gameName, progress, ct),
+                ? azusaDb.DownloadLuaAsync(appId.ToString(), auth.ApiKey ?? "", progress, ct)
+                : api.DownloadManifestAsync(appId.ToString(), sourceName, gameName, progress, ct),
             (file, _, _) => Task.FromResult(InstallManifest(file, appId, title)),
             confirm,
             onFinished,

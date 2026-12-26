@@ -18,10 +18,6 @@ public class AppSettings
     // tell "never set" (→ default ON) from an explicit user choice.
     public bool? AutoUpdateApps { get; set; }
 
-    // When true (default), donate spare Steam decryption keys to the community pool. Nullable so
-    // "never set" (→ default ON) is distinguishable from an explicit user choice.
-    public bool? DonateKeys { get; set; }
-
     // Manage-page results-per-page. 0 = "All" (single infinite scroll). Nullable so "never set"
     // (→ default 24) is distinguishable from an explicit choice.
     public int? ManagePageSize { get; set; }
@@ -37,16 +33,9 @@ public class AppSettings
     // UI language as a BCP-47 tag ("en", "zh-Hans"). Null = follow the Windows display language.
     public string? Language { get; set; }
 
-    // The user's own AzusaDB (db.000.moe) API key ("sk-…"). Null = not configured.
-    public string? AzusaDbApiKey { get; set; }
-
-    // Preferred default source ("AzusaDB" [default] | "Sadie (Morrenus)" | "Auto").
+    // Preferred default source ("AzusaDB" [default] | "Auto").
     // Null = never set → "AzusaDB".
     public string? DefaultSource { get; set; }
-
-    // The user's own Hubcap (hubcapmanifest.com) API key ("smm_…"). Null = not configured; key-gated
-    // sources stay locked until set. Stored locally. The app calls Hubcap directly with it.
-    public string? HubcapApiKey { get; set; }
 
     // When true, register the app to launch on Windows sign-in (HKCU …\Run). Nullable so "never set"
     // (→ default OFF) is distinguishable from an explicit choice.
@@ -101,13 +90,6 @@ public class SettingsService
         set { _settings.AutoUpdateApps = value; Save(); }
     }
 
-    /// <summary>When true (default), donate spare Steam decryption keys to the community pool.</summary>
-    public bool DonateKeys
-    {
-        get => _settings.DonateKeys ?? true; // default ON
-        set { _settings.DonateKeys = value; Save(); }
-    }
-
     /// <summary>Manage-page results-per-page (default 24). 0 = "All" (single infinite scroll).</summary>
     public int ManagePageSize
     {
@@ -137,17 +119,10 @@ public class SettingsService
         set { _settings.Language = string.IsNullOrWhiteSpace(value) ? null : value; Save(); }
     }
 
-    /// <summary>The user's AzusaDB API key ("sk-…"), or null if not configured.</summary>
-    public string? AzusaDbApiKey
-    {
-        get => _settings.AzusaDbApiKey;
-        set { _settings.AzusaDbApiKey = string.IsNullOrWhiteSpace(value) ? null : value; Save(); }
-    }
-
-    /// <summary>Preferred default download source ("AzusaDB" | "Sadie (Morrenus)" | "Auto"). Defaults to AzusaDB.</summary>
+    /// <summary>Preferred default download source ("AzusaDB" | "Auto"). Defaults to AzusaDB.</summary>
     public string DefaultSource
     {
-        get => _settings.DefaultSource is "AzusaDB" or "Sadie (Morrenus)" or "Auto"
+        get => _settings.DefaultSource is "AzusaDB" or "Auto"
             ? _settings.DefaultSource
             : AzusaDbService.SourceName;
         set
@@ -157,13 +132,6 @@ public class SettingsService
                 : value;
             Save();
         }
-    }
-
-    /// <summary>The user's Hubcap API key ("smm_…"), or null if not configured.</summary>
-    public string? HubcapApiKey
-    {
-        get => _settings.HubcapApiKey;
-        set { _settings.HubcapApiKey = string.IsNullOrWhiteSpace(value) ? null : value; Save(); }
     }
 
     /// <summary>When true, the app is registered to launch on Windows sign-in (default OFF).</summary>
@@ -252,15 +220,12 @@ public class SettingsService
         bool empty = _settings.SteamPathOverride is null
             && _settings.SelectedMode is null
             && _settings.AutoUpdateApps is null
-            && _settings.DonateKeys is null
             && _settings.ManagePageSize is null
             && _settings.FixesPageSize is null
             && _settings.BuildsPageSize is null
             && _settings.DnsMode is null
             && _settings.Language is null
-            && _settings.AzusaDbApiKey is null
             && _settings.DefaultSource is null
-            && _settings.HubcapApiKey is null
             && _settings.StartWithWindows is null
             && _settings.MinimizeToTray is null
             && _settings.FastFetch is null;

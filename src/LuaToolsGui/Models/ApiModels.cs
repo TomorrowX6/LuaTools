@@ -89,10 +89,14 @@ public class DlcInfo
     [JsonPropertyName("depots")] public List<DlcDepot> Depots { get; set; } = [];
 }
 
-/// <summary>Hubcap / AzusaDB <c>/api/v1/user/stats</c> response. Usage for the user's own key.</summary>
+/// <summary>AzusaDB <c>/api/v1/user/stats</c> response. Usage &amp; GitHub profile for the signed-in user.</summary>
 public class HubcapStats
 {
     [JsonPropertyName("user_id")] public string UserId { get; set; } = "";
+    [JsonPropertyName("username")] public string? Username { get; set; }
+    [JsonPropertyName("role")] public string? Role { get; set; }
+    [JsonPropertyName("github_login")] public string? GithubLogin { get; set; }
+    [JsonPropertyName("avatar_url")] public string? AvatarUrl { get; set; }
     [JsonPropertyName("daily_usage")] public int DailyUsage { get; set; }
     [JsonPropertyName("daily_limit")] public int DailyLimit { get; set; }
     [JsonPropertyName("can_make_requests")] public bool CanMakeRequests { get; set; }
@@ -157,18 +161,17 @@ public class CustomClaims
     [JsonPropertyName("global_name")] public string? GlobalName { get; set; }
 }
 
-/// <summary>Persisted (DPAPI-encrypted) auth state.</summary>
+/// <summary>Persisted (DPAPI-encrypted) GitHub OAuth session for db.000.moe.</summary>
 public class StoredAuth
 {
-    public string RefreshToken { get; set; } = "";
-    public string AccessToken { get; set; } = "";
-    public DateTimeOffset ExpiresAt { get; set; }
+    public string ApiKey { get; set; } = "";
     public string? DisplayName { get; set; }
     public string? Email { get; set; }
     public string? AvatarUrl { get; set; }
+    public string? Role { get; set; }
 }
 
-/// <summary>Per-source UI metadata, mirroring src/lib/source-meta.ts on the website.</summary>
+/// <summary>Per-source UI metadata.</summary>
 public static class SourceMeta
 {
     public record Meta(string? DisplayName = null, string? DiscordUrl = null, bool RequiresUserKey = false, int Priority = 0);
@@ -176,7 +179,6 @@ public static class SourceMeta
     public static readonly Dictionary<string, Meta> All = new()
     {
         ["AzusaDB"] = new(DisplayName: "AzusaDB (db.000.moe)", RequiresUserKey: true, Priority: 2),
-        ["Sadie (Morrenus)"] = new(DisplayName: "Sadie (Hubcap)", DiscordUrl: "https://discord.gg/hubcapsmanifest", RequiresUserKey: true, Priority: 1),
         ["Ryuu"] = new(DiscordUrl: "https://discord.gg/manifests"),
         ["TwentyTwo Cloud"] = new(DiscordUrl: "https://discord.gg/RrukXPyv5b"),
         ["Sushi"] = new(DiscordUrl: "https://discord.gg/hMdv5dQhcN"),
@@ -189,7 +191,7 @@ public static class SourceMeta
         string.Equals(name, "AzusaDB", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Sort rank for source lists and FastFetch. The configured default source wins first,
-    /// followed by built-in priority (AzusaDB > Hubcap > standard lua.tools sources).</summary>
+    /// followed by built-in priority (AzusaDB > standard lua.tools sources).</summary>
     public static int GetSortOrder(string name, string? defaultSource)
     {
         int basePriority = Get(name).Priority;

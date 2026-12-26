@@ -23,8 +23,15 @@ public partial class AzusaDbService
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
     public AzusaDbService()
-        : this(AppHttp.Create(TimeSpan.FromMinutes(5), new Uri(AppConfig.AzusaDbBaseUrl)))
+        : this(CreateDefaultClient())
     {
+    }
+
+    private static HttpClient CreateDefaultClient()
+    {
+        var client = AppHttp.Create(TimeSpan.FromMinutes(5), new Uri(AppConfig.AzusaDbBaseUrl));
+        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "LuaTools/1.0");
+        return client;
     }
 
     internal AzusaDbService(HttpClient http) => _http = http;
@@ -35,19 +42,25 @@ public partial class AzusaDbService
     /// <summary>Local format check. AzusaDB keys are "sk-" followed by 48 lowercase hex chars.</summary>
     public static bool IsValidKeyFormat(string? key) => key is not null && KeyFormatRegex().IsMatch(key);
 
-    /// <summary>Usage stats for a key. Null on any network/auth failure, never throws.</summary>
-    public async Task<HubcapStats?> GetStatsAsync(string key, CancellationToken ct = default)
+    /// <summary>Usage stats for a key along with the raw HTTP status so callers can distinguish
+    /// revoked/banned keys (401/403) from transient network outages.</summary>
+    public async Task<(HubcapStats? Stats, HttpStatusCode? Status)> GetStatsWithStatusAsync(
+        string key, CancellationToken ct = default)
     {
         try
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, "/api/v1/user/stats");
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
             using var res = await _http.SendAsync(req, ct);
-            if (!res.IsSuccessStatusCode) return null;
-            return await ReadJsonAsync<HubcapStats>(res, ct);
+            if (!res.IsSuccessStatusCode) return (null, res.StatusCode);
+            return (await ReadJsonAsync<HubcapStats>(res, ct), res.StatusCode);
         }
-        catch { return null; }
+        catch { return (null, null); }
     }
+
+    /// <summary>Usage stats for a key. Null on any network/auth failure, never throws.</summary>
+    public async Task<HubcapStats?> GetStatsAsync(string key, CancellationToken ct = default) =>
+        (await GetStatsWithStatusAsync(key, ct)).Stats;
 
     /// <summary>Whether a Lua file exists for an app on AzusaDB (public, no key or quota needed). Null on failure.</summary>
     public async Task<HubcapManifestStatus?> CheckStatusAsync(string appid, CancellationToken ct = default)

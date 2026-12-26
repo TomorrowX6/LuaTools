@@ -67,7 +67,7 @@
   <data name="Nav_Fixes" xml:space="preserve"><value>Fixes</value></data>
   <data name="Nav_RestartSteam" xml:space="preserve"><value>Restart Steam</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="Nav_SignInDiscord" xml:space="preserve"><value>Sign in with Discord</value></data>
+  <data name="Nav_SignInDiscord" xml:space="preserve"><value>Sign in with GitHub</value></data>
   <data name="Nav_WaitingForBrowser" xml:space="preserve"><value>Waiting for browser…</value></data>
   <data name="Nav_Footer_Guest" xml:space="preserve"><value>Browsing as Guest</value></data>
   <data name="Nav_Footer_LoggedIn" xml:space="preserve"><value>Logged In</value></data>
@@ -83,7 +83,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Browsing as guest</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Sign in to download manifests and DLC unlocks</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Sign in with Discord</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Sign in with GitHub</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Have a code? Run /login in Discord and enter it here.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Redeem</value></data>
@@ -378,7 +378,7 @@ This deletes the .lua files from Steam\config\stplug-in.</value></data>
   <data name="Fixes_Count" xml:space="preserve"><value>{0} fixes</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Couldn't load fixes. Check your connection.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>No fixes available yet.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Sign in with Discord to download fixes.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Sign in with GitHub to download fixes.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Sign in required</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Download failed</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Something went wrong. Try again.</value></data>
@@ -439,8 +439,8 @@ This deletes the .lua files from Steam\config\stplug-in.</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Put the .lua into steam\config\stplug-in, and make sure the base game is added too. Counts toward your daily limit (25/day).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Already have the files?</value></data>
   <!-- Add / Download C# strings -->
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Sign in with Discord to view DLC unlocks.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Sign in with Discord to download.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Sign in with GitHub to view DLC unlocks.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Sign in with GitHub to download.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Could not resolve the base game for this DLC</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Something went wrong. Check your connection and try again.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Download failed. Check your connection and try again.</value></data>
@@ -709,8 +709,8 @@ Cancel - keep downloading</value></data>
   <data name="Settings_DefaultSource" xml:space="preserve"><value>Default source</value></data>
   <data name="Settings_DefaultSource_Hint" xml:space="preserve"><value>Prioritized first in the source list and picked first by FastFetch</value></data>
   <data name="Settings_DefaultSource_Auto" xml:space="preserve"><value>Auto (lua.tools)</value></data>
-  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>Needs AzusaDB key</value></data>
-  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>Set your AzusaDB API key in Settings to unlock db.000.moe</value></data>
+  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>Sign in with GitHub</value></data>
+  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>Sign in with GitHub in Settings to unlock db.000.moe</value></data>
   <data name="AzusaDb_Err_InvalidKey" xml:space="preserve"><value>Your AzusaDB key is invalid or suspended.</value></data>
   <data name="AzusaDb_Err_LimitReached" xml:space="preserve"><value>Your AzusaDB daily limit has been reached.</value></data>
   <data name="AzusaDb_Err_NoLua" xml:space="preserve"><value>No AzusaDB Lua file is available for this app.</value></data>

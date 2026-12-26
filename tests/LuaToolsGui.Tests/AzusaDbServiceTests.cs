@@ -32,18 +32,11 @@ public class AzusaDbServiceTests
         Assert.True(SourceMeta.IsAzusaDb(AzusaDbService.SourceName));
         Assert.True(SourceMeta.Get(AzusaDbService.SourceName).RequiresUserKey);
 
-        string[] sources = ["Ryuu", "Sushi", "Sadie (Morrenus)", "AzusaDB"];
+        string[] sources = ["Ryuu", "Sushi", "AzusaDB"];
         var defaultOrder = sources
             .OrderByDescending(s => SourceMeta.GetSortOrder(s, AzusaDbService.SourceName))
             .ToArray();
         Assert.Equal("AzusaDB", defaultOrder[0]);
-        Assert.Equal("Sadie (Morrenus)", defaultOrder[1]);
-
-        var hubcapDefault = sources
-            .OrderByDescending(s => SourceMeta.GetSortOrder(s, "Sadie (Morrenus)"))
-            .ToArray();
-        Assert.Equal("Sadie (Morrenus)", hubcapDefault[0]);
-        Assert.Equal("AzusaDB", hubcapDefault[1]);
 
         var autoDefault = sources
             .OrderByDescending(s => SourceMeta.GetSortOrder(s, "Auto"))
@@ -64,7 +57,7 @@ public class AzusaDbServiceTests
             if (req.RequestUri.AbsolutePath == "/api/v1/user/stats")
             {
                 seenAuthHeader = req.Headers.Authorization?.ToString();
-                return JsonResp("""{"user_id":"2","daily_usage":3,"daily_limit":233,"can_make_requests":true,"api_key_expires_at":"9999-12-31T23:59:59+08:00","api_key_permanent":true}""");
+                return JsonResp("""{"user_id":"2","username":"TomorrowX6","role":"Admin","github_login":"TomorrowX6","avatar_url":"https://avatars.githubusercontent.com/u/61819285?v=4","daily_usage":3,"daily_limit":2233,"can_make_requests":true,"api_key_expires_at":"9999-12-31T23:59:59+08:00","api_key_permanent":true}""");
             }
             return new HttpResponseMessage(HttpStatusCode.NotFound);
         });
@@ -80,8 +73,10 @@ public class AzusaDbServiceTests
         var stats = await svc.GetStatsAsync(ValidKey);
         Assert.NotNull(stats);
         Assert.Equal($"Bearer {ValidKey}", seenAuthHeader);
-        Assert.Equal(3, stats!.DailyUsage);
-        Assert.Equal(233, stats.DailyLimit);
+        Assert.Equal("TomorrowX6", stats!.GithubLogin);
+        Assert.Equal("Admin", stats.Role);
+        Assert.Equal(3, stats.DailyUsage);
+        Assert.Equal(2233, stats.DailyLimit);
         Assert.True(stats.CanMakeRequests);
         Assert.True(stats.ApiKeyPermanent);
     }

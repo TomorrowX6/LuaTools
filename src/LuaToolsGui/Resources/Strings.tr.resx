@@ -67,7 +67,7 @@
   <data name="Nav_Fixes" xml:space="preserve"><value>Düzeltmeler</value></data>
   <data name="Nav_RestartSteam" xml:space="preserve"><value>Steam'i Yeniden Başlat</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Ayarlar</value></data>
-  <data name="Nav_SignInDiscord" xml:space="preserve"><value>Discord ile giriş yap</value></data>
+  <data name="Nav_SignInDiscord" xml:space="preserve"><value>GitHub ile giriş yap</value></data>
   <data name="Nav_WaitingForBrowser" xml:space="preserve"><value>Tarayıcı bekleniyor…</value></data>
   <data name="Nav_Footer_Guest" xml:space="preserve"><value>Misafir olarak geziniyor</value></data>
   <data name="Nav_Footer_LoggedIn" xml:space="preserve"><value>Giriş yapıldı</value></data>
@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Çıkış yap</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Misafir olarak geziniyor</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Manifestoları ve DLC kilit açmalarını indirmek için giriş yapın</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Discord ile giriş yap</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>GitHub ile giriş yap</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Kodun var mı? Discord'da /login komutunu çalıştır ve buraya gir.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Kullan</value></data>
@@ -332,7 +332,7 @@ Bu, .lua dosyalarını Steam\config\stplug-in konumundan siler.</value></data>
   <data name="Fixes_Count" xml:space="preserve"><value>{0} düzeltme</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Düzeltmeler yüklenemedi — bağlantınızı kontrol edin.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Henüz kullanılabilir düzeltme yok.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Düzeltmeleri indirmek için Discord ile giriş yapın.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Düzeltmeleri indirmek için GitHub ile giriş yapın.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Giriş gerekli</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>İndirme başarısız</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Bir şeyler ters gitti — tekrar deneyin.</value></data>
@@ -374,8 +374,8 @@ Bu, .lua dosyalarını Steam\config\stplug-in konumundan siler.</value></data>
   <data name="Add_Generating" xml:space="preserve"><value>Oluşturuluyor…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>.lua dosyasını steam\config\stplug-in içine koyun — ana oyunun da eklendiğinden emin olun. Günlük sınırınıza dahildir (25/gün).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Dosyalar zaten sizde mi?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>DLC kilit açmalarını görüntülemek için Discord ile giriş yapın.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>İndirmek için Discord ile giriş yapın.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>DLC kilit açmalarını görüntülemek için GitHub ile giriş yapın.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>İndirmek için GitHub ile giriş yapın.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Bu DLC'nin ana oyunu belirlenemedi</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Bir şeyler ters gitti — bağlantınızı kontrol edip tekrar deneyin.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>İndirme başarısız — bağlantınızı kontrol edip tekrar deneyin.</value></data>
@@ -674,8 +674,8 @@ Hayır - durdur ama dosyaları koru
   <data name="Settings_DefaultSource" xml:space="preserve"><value>Default source</value></data>
   <data name="Settings_DefaultSource_Hint" xml:space="preserve"><value>Prioritized first in the source list and picked first by FastFetch</value></data>
   <data name="Settings_DefaultSource_Auto" xml:space="preserve"><value>Auto (lua.tools)</value></data>
-  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>Needs AzusaDB key</value></data>
-  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>Set your AzusaDB API key in Settings to unlock db.000.moe</value></data>
+  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>GitHub ile giriş yap</value></data>
+  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>Sign in with GitHub in Settings to unlock db.000.moe</value></data>
   <data name="AzusaDb_Err_InvalidKey" xml:space="preserve"><value>Your AzusaDB key is invalid or suspended.</value></data>
   <data name="AzusaDb_Err_LimitReached" xml:space="preserve"><value>Your AzusaDB daily limit has been reached.</value></data>
   <data name="AzusaDb_Err_NoLua" xml:space="preserve"><value>No AzusaDB Lua file is available for this app.</value></data>

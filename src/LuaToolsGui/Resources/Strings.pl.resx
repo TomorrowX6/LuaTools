@@ -67,7 +67,7 @@
   <data name="Nav_Fixes" xml:space="preserve"><value>Poprawki</value></data>
   <data name="Nav_RestartSteam" xml:space="preserve"><value>Uruchom ponownie Steam</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Ustawienia</value></data>
-  <data name="Nav_SignInDiscord" xml:space="preserve"><value>Zaloguj się przez Discord</value></data>
+  <data name="Nav_SignInDiscord" xml:space="preserve"><value>Zaloguj się przez GitHub</value></data>
   <data name="Nav_WaitingForBrowser" xml:space="preserve"><value>Oczekiwanie na przeglądarkę…</value></data>
   <data name="Nav_Footer_Guest" xml:space="preserve"><value>Przeglądanie jako gość</value></data>
   <data name="Nav_Footer_LoggedIn" xml:space="preserve"><value>Zalogowano</value></data>
@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Wyloguj się</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Przeglądanie jako gość</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Zaloguj się, aby pobierać manifesty i odblokowania DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Zaloguj się przez Discord</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Zaloguj się przez GitHub</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Masz kod? Uruchom /login na Discordzie i wprowadź go tutaj.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Zrealizuj</value></data>
@@ -332,7 +332,7 @@ Spowoduje to usunięcie plików .lua z Steam\config\stplug-in.</value></data>
   <data name="Fixes_Count" xml:space="preserve"><value>Poprawki: {0}</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Nie udało się załadować poprawek — sprawdź połączenie.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Brak dostępnych poprawek.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Zaloguj się przez Discord, aby pobierać poprawki.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Zaloguj się przez GitHub, aby pobierać poprawki.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Wymagane logowanie</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Pobieranie nie powiodło się</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Coś poszło nie tak — spróbuj ponownie.</value></data>
@@ -374,8 +374,8 @@ Spowoduje to usunięcie plików .lua z Steam\config\stplug-in.</value></data>
   <data name="Add_Generating" xml:space="preserve"><value>Generowanie…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Umieść plik .lua w steam\config\stplug-in — upewnij się, że gra podstawowa również jest dodana. Liczy się do twojego dziennego limitu (25/dzień).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Masz już pliki?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Zaloguj się przez Discord, aby zobaczyć odblokowania DLC.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Zaloguj się przez Discord, aby pobierać.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Zaloguj się przez GitHub, aby zobaczyć odblokowania DLC.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Zaloguj się przez GitHub, aby pobierać.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Nie udało się ustalić gry podstawowej dla tego DLC</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Coś poszło nie tak — sprawdź połączenie i spróbuj ponownie.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Pobieranie nie powiodło się — sprawdź połączenie i spróbuj ponownie.</value></data>
@@ -674,8 +674,8 @@ Anuluj - kontynuuj pobieranie</value></data>
   <data name="Settings_DefaultSource" xml:space="preserve"><value>Default source</value></data>
   <data name="Settings_DefaultSource_Hint" xml:space="preserve"><value>Prioritized first in the source list and picked first by FastFetch</value></data>
   <data name="Settings_DefaultSource_Auto" xml:space="preserve"><value>Auto (lua.tools)</value></data>
-  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>Needs AzusaDB key</value></data>
-  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>Set your AzusaDB API key in Settings to unlock db.000.moe</value></data>
+  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>Zaloguj się przez GitHub</value></data>
+  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>Sign in with GitHub in Settings to unlock db.000.moe</value></data>
   <data name="AzusaDb_Err_InvalidKey" xml:space="preserve"><value>Your AzusaDB key is invalid or suspended.</value></data>
   <data name="AzusaDb_Err_LimitReached" xml:space="preserve"><value>Your AzusaDB daily limit has been reached.</value></data>
   <data name="AzusaDb_Err_NoLua" xml:space="preserve"><value>No AzusaDB Lua file is available for this app.</value></data>

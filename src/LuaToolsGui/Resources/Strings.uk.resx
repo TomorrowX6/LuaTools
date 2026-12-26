@@ -67,7 +67,7 @@
   <data name="Nav_Fixes" xml:space="preserve"><value>Фікси</value></data>
   <data name="Nav_RestartSteam" xml:space="preserve"><value>Перезапустити Steam</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Налаштування</value></data>
-  <data name="Nav_SignInDiscord" xml:space="preserve"><value>Увійти через Discord</value></data>
+  <data name="Nav_SignInDiscord" xml:space="preserve"><value>Увійти через GitHub</value></data>
   <data name="Nav_WaitingForBrowser" xml:space="preserve"><value>Очікування браузера…</value></data>
   <data name="Nav_Footer_Guest" xml:space="preserve"><value>Перегляд як гість</value></data>
   <data name="Nav_Footer_LoggedIn" xml:space="preserve"><value>Виконано вхід</value></data>
@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Вийти</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Перегляд як гість</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Увійдіть, щоб завантажувати маніфести та розблокування DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Увійти через Discord</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Увійти через GitHub</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Маєте код? Виконайте /login у Discord і введіть його тут.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Активувати</value></data>
@@ -332,7 +332,7 @@
   <data name="Fixes_Count" xml:space="preserve"><value>Фіксів: {0}</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Не вдалося завантажити фікси — перевірте з'єднання.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Фіксів поки немає.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Увійдіть через Discord, щоб завантажувати фікси.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Увійдіть через GitHub, щоб завантажувати фікси.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Потрібен вхід</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Помилка завантаження</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Щось пішло не так — спробуйте ще раз.</value></data>
@@ -374,8 +374,8 @@
   <data name="Add_Generating" xml:space="preserve"><value>Генерування…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Помістіть .lua у steam\config\stplug-in — переконайтеся, що базову гру також додано. Зараховується до вашого денного ліміту (25/день).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Уже маєте файли?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Увійдіть через Discord, щоб переглянути розблокування DLC.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Увійдіть через Discord, щоб завантажити.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Увійдіть через GitHub, щоб переглянути розблокування DLC.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Увійдіть через GitHub, щоб завантажити.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Не вдалося визначити базову гру для цього DLC</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Щось пішло не так — перевірте з'єднання і спробуйте ще раз.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Помилка завантаження — перевірте з'єднання і спробуйте ще раз.</value></data>
@@ -674,8 +674,8 @@
   <data name="Settings_DefaultSource" xml:space="preserve"><value>Default source</value></data>
   <data name="Settings_DefaultSource_Hint" xml:space="preserve"><value>Prioritized first in the source list and picked first by FastFetch</value></data>
   <data name="Settings_DefaultSource_Auto" xml:space="preserve"><value>Auto (lua.tools)</value></data>
-  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>Needs AzusaDB key</value></data>
-  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>Set your AzusaDB API key in Settings to unlock db.000.moe</value></data>
+  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>Увійти через GitHub</value></data>
+  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>Sign in with GitHub in Settings to unlock db.000.moe</value></data>
   <data name="AzusaDb_Err_InvalidKey" xml:space="preserve"><value>Your AzusaDB key is invalid or suspended.</value></data>
   <data name="AzusaDb_Err_LimitReached" xml:space="preserve"><value>Your AzusaDB daily limit has been reached.</value></data>
   <data name="AzusaDb_Err_NoLua" xml:space="preserve"><value>No AzusaDB Lua file is available for this app.</value></data>

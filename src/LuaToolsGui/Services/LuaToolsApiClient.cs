@@ -104,6 +104,10 @@ public class LuaToolsApiClient(AuthService auth, SteamAppInfoCache appInfo, Cove
     {
         try
         {
+            string token = await auth.GetValidAccessTokenAsync();
+            // Never transmit the user's personal db.000.moe sk-… API key to third-party Supabase/lua.tools hosts.
+            if (AzusaDbService.IsValidKeyFormat(token)) return null;
+
             // Count today's rows without fetching them: HEAD + Prefer: count=exact → Content-Range header.
             var todayUtc = DateTime.UtcNow.Date.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
             string url = $"{AppConfig.SupabaseUrl}/rest/v1/user_downloads" +
@@ -111,7 +115,7 @@ public class LuaToolsApiClient(AuthService auth, SteamAppInfoCache appInfo, Cove
 
             var req = new HttpRequestMessage(HttpMethod.Head, url);
             req.Headers.TryAddWithoutValidation("apikey", AppConfig.SupabaseAnonKey);
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await auth.GetValidAccessTokenAsync());
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             req.Headers.TryAddWithoutValidation("Prefer", "count=exact");
 
             using var res = await _http.SendAsync(req, ct);
@@ -248,8 +252,13 @@ public class LuaToolsApiClient(AuthService auth, SteamAppInfoCache appInfo, Cove
         HttpCompletionOption completion = HttpCompletionOption.ResponseContentRead, HttpContent? content = null)
     {
         // All callers of SendAsync are login-gated endpoints; the caller ensures the user is signed in.
+        string token = await auth.GetValidAccessTokenAsync();
+        // Never leak the user's personal db.000.moe sk-… API key to lua.tools endpoints.
+        if (AzusaDbService.IsValidKeyFormat(token))
+            throw new ApiException(Resources.Strings.Api_Err_SessionExpired, HttpStatusCode.Unauthorized);
+
         var req = new HttpRequestMessage(method, url) { Content = content };
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await auth.GetValidAccessTokenAsync());
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
         var res = await _http.SendAsync(req, completion, ct);
         if (res.IsSuccessStatusCode) return res;
