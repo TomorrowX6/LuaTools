@@ -189,19 +189,4 @@ public static class SourceMeta
 
     public static bool IsAzusaDb(string? name) =>
         string.Equals(name, "AzusaDB", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Sort rank for source lists and FastFetch. The configured default source wins first,
-    /// followed by built-in priority (AzusaDB > standard lua.tools sources).</summary>
-    public static int GetSortOrder(string name, string? defaultSource)
-    {
-        int basePriority = Get(name).Priority;
-        if (!string.IsNullOrWhiteSpace(defaultSource)
-            && !string.Equals(defaultSource, "Auto", StringComparison.OrdinalIgnoreCase)
-            && string.Equals(name, defaultSource, StringComparison.OrdinalIgnoreCase))
-            return basePriority + 10;
-        if (string.Equals(defaultSource, "Auto", StringComparison.OrdinalIgnoreCase)
-            && !Get(name).RequiresUserKey)
-            return 10;
-        return basePriority;
-    }
 }

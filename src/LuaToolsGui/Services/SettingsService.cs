@@ -33,10 +33,6 @@ public class AppSettings
     // UI language as a BCP-47 tag ("en", "zh-Hans"). Null = follow the Windows display language.
     public string? Language { get; set; }
 
-    // Preferred default source ("AzusaDB" [default] | "Auto").
-    // Null = never set → "AzusaDB".
-    public string? DefaultSource { get; set; }
-
     // When true, register the app to launch on Windows sign-in (HKCU …\Run). Nullable so "never set"
     // (→ default OFF) is distinguishable from an explicit choice.
     public bool? StartWithWindows { get; set; }
@@ -117,21 +113,6 @@ public class SettingsService
     {
         get => _settings.Language;
         set { _settings.Language = string.IsNullOrWhiteSpace(value) ? null : value; Save(); }
-    }
-
-    /// <summary>Preferred default download source ("AzusaDB" | "Auto"). Defaults to AzusaDB.</summary>
-    public string DefaultSource
-    {
-        get => _settings.DefaultSource is "AzusaDB" or "Auto"
-            ? _settings.DefaultSource
-            : AzusaDbService.SourceName;
-        set
-        {
-            _settings.DefaultSource = string.IsNullOrWhiteSpace(value) || value == AzusaDbService.SourceName
-                ? null
-                : value;
-            Save();
-        }
     }
 
     /// <summary>When true, the app is registered to launch on Windows sign-in (default OFF).</summary>
@@ -225,7 +206,6 @@ public class SettingsService
             && _settings.BuildsPageSize is null
             && _settings.DnsMode is null
             && _settings.Language is null
-            && _settings.DefaultSource is null
             && _settings.StartWithWindows is null
             && _settings.MinimizeToTray is null
             && _settings.FastFetch is null;

@@ -549,9 +549,8 @@ public partial class DownloadViewModel : ObservableObject
                     ? "available"
                     : "unavailable";
 
-                // Default source first (AzusaDB by default).
-                string defaultSource = _settings.DefaultSource;
-                foreach (var (name, status) in statuses.OrderByDescending(kv => SourceMeta.GetSortOrder(kv.Key, defaultSource)))
+                // AzusaDB always comes first, followed by the remaining sources.
+                foreach (var (name, status) in statuses.OrderByDescending(kv => SourceMeta.Get(kv.Key).Priority))
                     Sources.Add(new SourceRowViewModel(this, name, status));
 
                 await ApplyKeySourceStatesAsync();

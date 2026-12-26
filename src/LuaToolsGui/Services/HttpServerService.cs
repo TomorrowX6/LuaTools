@@ -317,7 +317,6 @@ public class HttpServerService : IHostedService
         {
             var api = _services.GetRequiredService<LuaToolsApiClient>();
             var azusa = _services.GetRequiredService<AzusaDbService>();
-            var settings = _services.GetRequiredService<SettingsService>();
 
             var azTask = azusa.CheckStatusAsync(appId.ToString());
             Dictionary<string, string> statuses;
@@ -327,9 +326,8 @@ public class HttpServerService : IHostedService
             var azStatus = await azTask;
             statuses[AzusaDbService.SourceName] = azStatus?.ManifestFileExists == true ? "available" : "unavailable";
 
-            string defaultSource = settings.DefaultSource;
             var results = statuses
-                .OrderByDescending(kv => Models.SourceMeta.GetSortOrder(kv.Key, defaultSource))
+                .OrderByDescending(kv => Models.SourceMeta.Get(kv.Key).Priority)
                 .Select(kv => (object)new { name = kv.Key, available = kv.Value == "available", url = (string?)null })
                 .ToList();
             return (200, Json(new { success = true, results }));

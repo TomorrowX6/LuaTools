@@ -16,9 +16,6 @@ public record LanguageOption(string Display, string? Tag);
 /// "Always", "Never") because it is matched in code; only <see cref="Display"/> is localized.</summary>
 public record DnsModeOption(string Display, string Tag);
 
-/// <summary>A selectable default download source.</summary>
-public record DefaultSourceOption(string Display, string Tag);
-
 public partial class SettingsViewModel : ObservableObject
 {
     private readonly SettingsService _settings;
@@ -79,19 +76,6 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty] private bool _fastFetch;
     partial void OnFastFetchChanged(bool value) => _settings.FastFetch = value;
-
-    public ObservableCollection<DefaultSourceOption> DefaultSourceOptions { get; } =
-    [
-        new("AzusaDB (db.000.moe)", AzusaDbService.SourceName),
-        new(Resources.Strings.Settings_DefaultSource_Auto, "Auto"),
-    ];
-
-    [ObservableProperty] private DefaultSourceOption _selectedDefaultSource = null!;
-
-    partial void OnSelectedDefaultSourceChanged(DefaultSourceOption value)
-    {
-        if (value is not null) _settings.DefaultSource = value.Tag;
-    }
 
     // ── Startup behavior ────────────────────────────────────────────
     private const string RunKeyPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
@@ -246,7 +230,6 @@ public partial class SettingsViewModel : ObservableObject
         _selectedLanguage = LanguageOptions.FirstOrDefault(o => o.Tag == settings.Language) ?? LanguageOptions[0];
         _suppressLanguagePrompt = false;
 
-        _selectedDefaultSource = DefaultSourceOptions.FirstOrDefault(o => o.Tag == settings.DefaultSource) ?? DefaultSourceOptions[0];
         _selectedDnsMode = DnsModeOptions.FirstOrDefault(o => o.Tag == settings.DnsMode) ?? DnsModeOptions[0];
     }
 

@@ -33,15 +33,11 @@ public class AzusaDbServiceTests
         Assert.True(SourceMeta.Get(AzusaDbService.SourceName).RequiresUserKey);
 
         string[] sources = ["Ryuu", "Sushi", "AzusaDB"];
-        var defaultOrder = sources
-            .OrderByDescending(s => SourceMeta.GetSortOrder(s, AzusaDbService.SourceName))
+        var ordered = sources
+            .OrderByDescending(s => SourceMeta.Get(s).Priority)
             .ToArray();
-        Assert.Equal("AzusaDB", defaultOrder[0]);
-
-        var autoDefault = sources
-            .OrderByDescending(s => SourceMeta.GetSortOrder(s, "Auto"))
-            .ToArray();
-        Assert.Equal("Ryuu", autoDefault[0]);
+        Assert.Equal("AzusaDB", ordered[0]);
+        Assert.Equal(3, ordered.Length);
     }
 
     [Fact]

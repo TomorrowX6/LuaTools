@@ -251,26 +251,6 @@
                             VerticalAlignment="Center"
                             IsChecked="{Binding FastFetch, Mode=TwoWay}" />
                     </Grid>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <StackPanel Margin="14,12">
-                        <TextBlock
-                            FontSize="13"
-                            FontWeight="Medium"
-                            Text="{x:Static res:Strings.Settings_DefaultSource}" />
-                        <ComboBox
-                            Margin="0,8,0,0"
-                            MinWidth="240"
-                            HorizontalAlignment="Left"
-                            DisplayMemberPath="Display"
-                            ItemsSource="{Binding DefaultSourceOptions}"
-                            SelectedItem="{Binding SelectedDefaultSource}" />
-                        <TextBlock
-                            Margin="0,8,0,0"
-                            FontSize="12"
-                            Foreground="#6b7280"
-                            Text="{x:Static res:Strings.Settings_DefaultSource_Hint}"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
                 </StackPanel>
             </Border>
 

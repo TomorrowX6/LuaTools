@@ -105,16 +105,13 @@ public class PluginAddService(
             // parallel so it never gates the picker behind its own serial round-trip.
             var nameTask = string.IsNullOrEmpty(state.GameName) ? SafeGetGameNameAsync(appId) : null;
             string? azusaKey = auth.ApiKey;
-            string defaultSource = settings.DefaultSource;
 
-            // AzusaDB (db.000.moe) is the primary default source. Check its public availability first, and
-            // in FastFetch when AzusaDB is preferred and the user is signed in with GitHub, download
-            // straight from AzusaDB without waiting on lua.tools.
+            // AzusaDB (db.000.moe) is always prioritized first. Check its public availability, and in
+            // FastFetch when signed in with GitHub download straight from AzusaDB without waiting on lua.tools.
             var azStatus = await azusaDb.CheckStatusAsync(appId.ToString());
             bool azusaAvailable = azStatus?.ManifestFileExists == true;
 
-            if (state.FastFetch && azusaAvailable && !string.IsNullOrEmpty(azusaKey)
-                && string.Equals(defaultSource, AzusaDbService.SourceName, StringComparison.OrdinalIgnoreCase))
+            if (state.FastFetch && azusaAvailable && !string.IsNullOrEmpty(azusaKey))
             {
                 var stats = await auth.RefreshStatsAsync() ?? auth.CurrentStats;
                 if (stats?.CanMakeRequests == true)
@@ -142,7 +139,7 @@ public class PluginAddService(
             statuses[AzusaDbService.SourceName] = azusaAvailable ? "available" : "unavailable";
 
             var rows = statuses
-                .OrderByDescending(kv => SourceMeta.GetSortOrder(kv.Key, defaultSource))
+                .OrderByDescending(kv => SourceMeta.Get(kv.Key).Priority)
                 .Select(kv =>
                 {
                     var meta = SourceMeta.Get(kv.Key);
