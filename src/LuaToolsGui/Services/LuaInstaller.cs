@@ -22,7 +22,7 @@ public record InstallResult(bool LuaInstalled, int ManifestCount, IReadOnlyList<
 /// commented out so the app isn't pinned to a version and Steam keeps it updated. When off, the
 /// lua is installed as-is (manifest pins intact). Manifest files are copied either way.
 /// </summary>
-public partial class LuaInstaller(SteamService steam, SettingsService settings, CacheService cache, LuaVault vault)
+public partial class LuaInstaller(SteamService steam, SettingsService settings, LuaVault vault)
 {
     private bool AutoUpdate => settings.AutoUpdateApps;
 
@@ -77,14 +77,10 @@ public partial class LuaInstaller(SteamService steam, SettingsService settings, 
         catch { /* the vault is a convenience. A hiccup here must never fail an install */ }
     }
 
-    /// <summary>Record a just-installed appid in the "recently added" list (cache.json's LoadedAppIds), so
-    /// the store-page plugin can surface it in the "games added since last Steam restart" popup. Best-effort.
-    /// A caching hiccup must never fail an install. Also fires <see cref="Installed"/> so the app's own
-    /// Home/Manage library views refresh (this is the single chokepoint every lua install passes through).</summary>
-    private void RecordLoaded(long appId)
+    /// <summary>Fires <see cref="Installed"/> so the app's own Home/Manage library views refresh
+    /// (this is the single chokepoint every lua install passes through). Best-effort.</summary>
+    private void NotifyInstalled(long appId)
     {
-        try { cache.SaveLoadedAppIds(cache.GetLoadedAppIds().Append(appId)); }
-        catch { /* the notification is cosmetic */ }
         try { Installed?.Invoke(appId); }
         catch { /* a subscriber blowing up must never fail an install */ }
     }
@@ -151,7 +147,7 @@ public partial class LuaInstaller(SteamService steam, SettingsService settings, 
 
             WriteLua(luaPath, dest, KeepPinsFor(buildId, forceLocked));
             CaptureInstalled(appId, dest, buildId, source); // exactly what Steam now reads → the active build
-            RecordLoaded(appId);
+            NotifyInstalled(appId);
             return new InstallResult(LuaInstalled: true, ManifestCount: 0, Failed: [], Error: null);
         }
         catch (Exception ex)
@@ -324,7 +320,7 @@ public partial class LuaInstaller(SteamService steam, SettingsService settings, 
                             WriteLua(tmp, dest, KeepPinsFor(buildId, forceLocked));
                             CaptureInstalled(appId, dest, buildId, source);
                             luaInstalled = true;
-                            RecordLoaded(appId);
+                            NotifyInstalled(appId);
                         }
                         finally { try { File.Delete(tmp); } catch { /* best effort */ } }
                     }

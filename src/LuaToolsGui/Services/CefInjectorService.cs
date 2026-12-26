@@ -136,11 +136,10 @@ public class CefInjectorService : IHostedService
                         foreach (var tab in tabs)
                         {
                             // Inject into ALL store pages, not just /app/ game pages: the store-wide header
-                            // icon (and the "games added since last restart" popup, which only fires on the
-                            // store home) need luatools.js present on the home page too. Steam boots straight
-                            // to the home page, which has no "/app/" in its URL, so the old "/app/"-only filter
-                            // meant the icon/popup never appeared there. luatools.js itself gates the per-game
-                            // "Add via LuaTools" button to /app/ pages internally, so injecting store-wide is safe.
+                            // icon needs luatools.js present on the home page too. Steam boots straight to
+                            // the home page, which has no "/app/" in its URL. luatools.js itself gates the
+                            // per-game "Add via LuaTools" button to /app/ pages internally, so injecting
+                            // store-wide is safe.
                             if (tab.Url?.Contains("store.steampowered.com", StringComparison.OrdinalIgnoreCase) == true
                                 && !string.IsNullOrEmpty(tab.WebSocketDebuggerUrl)
                                 && !string.IsNullOrEmpty(tab.Id))
@@ -238,7 +237,8 @@ public class CefInjectorService : IHostedService
             // through the bridge (previously used a dead direct-fetch to a proxy port).
             ["OpenExternalUrl"] = ("POST", "/open-url"),
             ["CheckForUpdatesNow"] = ("POST", "/check-updates"),
-            // "Games added since last Steam restart" popup: read the list, then dismiss it.
+            // Startup "Added Games" popup is disabled; keep compatibility shims so upstream luatools.js
+            // receives an empty list silently without console errors.
             ["ReadLoadedApps"] = ("GET", "/loaded-apps"),
             ["DismissLoadedApps"] = ("POST", "/loaded-apps"),
             ["GetApiList"] = ("GET", "/api-list"),

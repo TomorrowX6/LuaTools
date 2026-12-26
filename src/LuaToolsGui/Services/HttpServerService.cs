@@ -18,7 +18,6 @@ public class HttpServerService : IHostedService
 {
     private readonly LuaInstaller _installer;
     private readonly SteamService _steam;
-    private readonly CacheService _cache;
     private readonly IServiceProvider _services;
     private readonly ILogger<HttpServerService> _log;
     private HttpListener? _listener;
@@ -33,12 +32,11 @@ public class HttpServerService : IHostedService
     private static readonly string TempDir = Path.Combine(Path.GetTempPath(), "LuaTools", "downloads");
     private const string ManifestBackendUrl = "http://167.235.229.108/check_apis";
 
-    public HttpServerService(LuaInstaller installer, SteamService steam, CacheService cache,
+    public HttpServerService(LuaInstaller installer, SteamService steam,
         IServiceProvider services, ILogger<HttpServerService> logger)
     {
         _installer = installer;
         _steam = steam;
-        _cache = cache;
         _services = services;
         _log = logger;
         Directory.CreateDirectory(TempDir);
@@ -181,7 +179,7 @@ public class HttpServerService : IHostedService
                 "/open-url" when req.HttpMethod == "POST" => await HandleOpenUrl(req),
                 "/restart-steam" when req.HttpMethod == "POST" => HandleRestartSteam(),
                 "/check-updates" when req.HttpMethod == "POST" => await HandleCheckUpdates(),
-                "/loaded-apps" when req.HttpMethod == "GET" => await HandleReadLoadedApps(),
+                "/loaded-apps" when req.HttpMethod == "GET" => HandleReadLoadedApps(),
                 "/loaded-apps" when req.HttpMethod == "POST" => HandleDismissLoadedApps(),
                 "/api-list" when req.HttpMethod == "GET" => HandleApiList(),
                 "/icon" when req.HttpMethod == "GET" => HandleIcon(),
@@ -440,7 +438,6 @@ public class HttpServerService : IHostedService
     {
         try
         {
-            _cache.RemoveLoadedAppId(appId); // also drop it from the "recently added" popup list
             var path = _installer.ReadInstalledLua(appId);
             if (path is not null)
             {
@@ -544,22 +541,14 @@ public class HttpServerService : IHostedService
         }
     }
 
-    private async Task<(int, string)> HandleReadLoadedApps()
-    {
-        var ids = _cache.GetLoadedAppIds();
-        // Resolve appid → game name so the plugin's "Added Games" popup shows names, not just numbers
-        // (it renders item.name || item.appid). Names are best-effort. A missing one falls back to the id.
-        var names = _services.GetRequiredService<SteamAppListCache>();
-        try { await names.EnsureLoadedAsync(); } catch { /* offline / not cached yet → ids only */ }
-        var apps = ids.Select(id => new { appid = id, name = names.GetName(id) }).ToList();
-        return (200, Json(new { success = true, apps }));
-    }
+    /// <summary>Startup "Added Games" popup is disabled (hot-reload makes post-restart reminders
+    /// unnecessary). Keep the endpoint returning an empty list so upstream luatools.js skips the modal
+    /// cleanly without logging errors.</summary>
+    internal static (int Status, string Body) HandleReadLoadedApps() =>
+        (200, Json(new { success = true, apps = Array.Empty<object>() }));
 
-    private (int, string) HandleDismissLoadedApps()
-    {
-        _cache.ClearLoadedAppIds();
-        return (200, Json(new { success = true }));
-    }
+    internal static (int Status, string Body) HandleDismissLoadedApps() =>
+        (200, Json(new { success = true }));
 
     /// <summary>Marshal a fire-and-forget UI action onto the WPF dispatcher and ack immediately.</summary>
     private (int, string) OnUiThread(Action action)

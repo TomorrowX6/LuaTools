@@ -25,11 +25,6 @@ public class CacheData
     public List<long> HardwareAppIds { get; set; } = [];
     public long HardwareAppIdsFetchedAtMs { get; set; } // Unix-ms of last successful fetch; 0 = never
 
-    // ── Loaded-apps notification list (dismissable) ──────────────────
-    // Appids the plugin surfaces as "recently loaded" on the store page; cleared on dismiss.
-    // Replaces the old Lua backend's loadedappids.txt.
-    public List<long> LoadedAppIds { get; set; } = [];
-
     // ── First-run onboarding ─────────────────────────────────────────
     // True once the user has seen (and dismissed) the welcome overlay, or the app decided they're
     // already set up. Kept in cache (not settings). It's app bookkeeping, not a user preference.
@@ -135,17 +130,6 @@ public class CacheService
         Save();
     }
 
-    // ── Loaded-apps notification list ────────────────────────────────
-
-    /// <summary>Appids surfaced as "recently loaded" on the store page (dismissable).</summary>
-    public IReadOnlyList<long> GetLoadedAppIds() => _cache.LoadedAppIds;
-
-    public void SaveLoadedAppIds(IEnumerable<long> ids)
-    {
-        _cache.LoadedAppIds = ids.Distinct().ToList();
-        Save();
-    }
-
     // ── Downloads tab history ────────────────────────────────────────
 
     /// <summary>Finished downloads, newest first.</summary>
@@ -205,21 +189,6 @@ public class CacheService
         set { _cache.SteamAutoCrackCheckedAtMs = value; Save(); }
     }
 
-    /// <summary>Clear the loaded-apps notification list (ReadLoadedApps → DismissLoadedApps).</summary>
-    public void ClearLoadedAppIds()
-    {
-        _cache.LoadedAppIds = [];
-        Save();
-    }
-
-    /// <summary>Remove a single appid from the loaded-apps notification list (e.g. after its Lua is
-    /// removed) so a removed game doesn't linger in the "recently added" popup.</summary>
-    public void RemoveLoadedAppId(long id)
-    {
-        if (_cache.LoadedAppIds.Remove(id))
-            Save();
-    }
-
     /// <summary>True once the first-run onboarding overlay has been completed (or auto-skipped because the
     /// user is already set up). Persisted so it shows at most once.</summary>
     public bool OnboardingComplete
@@ -261,7 +230,6 @@ public class CacheService
             && _cache.DonatedAppIds.Count == 0
             && _cache.HardwareAppIds.Count == 0
             && _cache.HardwareAppIdsFetchedAtMs == 0
-            && _cache.LoadedAppIds.Count == 0
             && !_cache.OnboardingComplete
             && !_cache.OstMigrationPending
             && _cache.DownloadHistory.Count == 0
