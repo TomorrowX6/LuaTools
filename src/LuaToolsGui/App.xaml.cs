@@ -53,6 +53,7 @@ public partial class App : Application
                 services.AddSingleton<PluginInstallerService>();
                 services.AddTransient<DropInstallViewModel>(); // one per page (Home, Add)
                 services.AddSingleton<AzusaDbService>();
+                services.AddSingleton<HubcapService>();
                 services.AddSingleton<AuthService>();
                 services.AddSingleton<LuaToolsApiClient>();
                 services.AddSingleton<UpdateService>();

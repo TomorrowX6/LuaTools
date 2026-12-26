@@ -85,6 +85,7 @@ public partial class DownloadViewModel : ObservableObject
 {
     private readonly LuaToolsApiClient _api;
     private readonly AzusaDbService _azusaDb;
+    private readonly HubcapService _hubcap;
     private readonly SettingsService _settings;
     private readonly AuthService _auth;
     private readonly ToastService _toast;
@@ -326,7 +327,7 @@ public partial class DownloadViewModel : ObservableObject
     /// page exposes the same toggle, and both VMs are singletons that otherwise only read it at startup.</summary>
     public void SyncFastFetch() => FastFetch = _settings.FastFetch;
 
-    public DownloadViewModel(LuaToolsApiClient api, AzusaDbService azusaDb, SettingsService settings,
+    public DownloadViewModel(LuaToolsApiClient api, AzusaDbService azusaDb, HubcapService hubcap, SettingsService settings,
         AuthService auth, ToastService toast, LuaInstaller installer,
         SteamAppListCache appList, SteamAppInfoCache appInfo, SteamDepotInfo depotInfo,
         HardwareAppIdService hardware, DropInstallViewModel drop,
@@ -334,6 +335,7 @@ public partial class DownloadViewModel : ObservableObject
     {
         _api = api;
         _azusaDb = azusaDb;
+        _hubcap = hubcap;
         _settings = settings;
         _auth = auth;
         _toast = toast;
@@ -542,14 +544,16 @@ public partial class DownloadViewModel : ObservableObject
                 string appid = Details.AppId.ToString();
                 var apiTask = SafeCheckApiSourcesAsync(appid);
                 var azusaTask = _azusaDb.CheckStatusAsync(appid);
-                await Task.WhenAll(apiTask, azusaTask);
+                var hubcapTask = CheckHubcapStatusAsync(appid);
+                await Task.WhenAll(apiTask, azusaTask, hubcapTask);
 
                 var statuses = apiTask.Result;
                 statuses[AzusaDbService.SourceName] = azusaTask.Result?.ManifestFileExists == true
                     ? "available"
                     : "unavailable";
+                statuses[SourceMeta.HubcapSourceName] = hubcapTask.Result;
 
-                // AzusaDB always comes first, followed by the remaining sources.
+                // AzusaDB always comes first, then Hubcap, followed by the remaining sources.
                 foreach (var (name, status) in statuses.OrderByDescending(kv => SourceMeta.Get(kv.Key).Priority))
                     Sources.Add(new SourceRowViewModel(this, name, status));
 
@@ -593,9 +597,26 @@ public partial class DownloadViewModel : ObservableObject
         catch { return []; }
     }
 
+    private async Task<string> CheckHubcapStatusAsync(string appid)
+    {
+        string? key = _settings.HubcapApiKey;
+        if (string.IsNullOrEmpty(key)) return "unknown";
+        var status = await _hubcap.CheckStatusAsync(key, appid);
+        return status?.ManifestFileExists == true ? "available" : "unavailable";
+    }
+
     private async Task ApplyKeySourceStatesAsync()
     {
         var azusaRows = Sources.Where(s => SourceMeta.IsAzusaDb(s.Name)).ToList();
+        var hubcapRows = Sources.Where(s => s.NeedsKey && !SourceMeta.IsAzusaDb(s.Name)).ToList();
+
+        Task azusaTask = ApplyAzusaSourceStateAsync(azusaRows);
+        Task hubcapTask = ApplyHubcapSourceStateAsync(hubcapRows);
+        await Task.WhenAll(azusaTask, hubcapTask);
+    }
+
+    private async Task ApplyAzusaSourceStateAsync(List<SourceRowViewModel> azusaRows)
+    {
         if (azusaRows.Count == 0) return;
 
         // Keep AzusaDB clickable for guests so clicking Download (or FastFetch) routes directly to
@@ -614,6 +635,29 @@ public partial class DownloadViewModel : ObservableObject
         foreach (var row in azusaRows)
         {
             row.IsLocked = false;
+            if (stats is not null)
+                row.StatsText = $"{stats.DailyUsage}/{stats.DailyLimit}";
+        }
+    }
+
+    private async Task ApplyHubcapSourceStateAsync(List<SourceRowViewModel> hubcapRows)
+    {
+        if (hubcapRows.Count == 0) return;
+        string? key = _settings.HubcapApiKey;
+        if (string.IsNullOrEmpty(key))
+        {
+            foreach (var row in hubcapRows)
+            {
+                row.IsLocked = true;
+                row.StatsText = null;
+            }
+            return;
+        }
+
+        var stats = await _hubcap.GetStatsAsync(key);
+        foreach (var row in hubcapRows)
+        {
+            row.IsLocked = stats?.CanMakeRequests != true;
             if (stats is not null)
                 row.StatsText = $"{stats.DailyUsage}/{stats.DailyLimit}";
         }
@@ -662,7 +706,11 @@ public partial class DownloadViewModel : ObservableObject
     {
         if (Details is null) return null;
 
-        if (await PromptSignInIfGuestAsync(Resources.Strings.Add_SignIn_Download)) return null;
+        // Hubcap downloads use the user's OWN Hubcap key and never need a db.000.moe session.
+        bool directHubcapWithKey = !SourceMeta.IsAzusaDb(source.Name)
+            && source.NeedsKey
+            && !string.IsNullOrEmpty(_settings.HubcapApiKey);
+        if (!directHubcapWithKey && await PromptSignInIfGuestAsync(Resources.Strings.Add_SignIn_Download)) return null;
 
         Error = null;
         LastDownload = null;

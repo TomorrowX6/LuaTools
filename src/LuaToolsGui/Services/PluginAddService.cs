@@ -15,6 +15,7 @@ namespace LuaToolsGui.Services;
 public class PluginAddService(
     LuaToolsApiClient api,
     AzusaDbService azusaDb,
+    HubcapService hubcap,
     SettingsService settings,
     AuthService auth,
     DownloadQueue queue,
@@ -105,6 +106,7 @@ public class PluginAddService(
             // parallel so it never gates the picker behind its own serial round-trip.
             var nameTask = string.IsNullOrEmpty(state.GameName) ? SafeGetGameNameAsync(appId) : null;
             string? azusaKey = auth.ApiKey;
+            string? hubcapKey = settings.HubcapApiKey;
 
             // AzusaDB (db.000.moe) is always prioritized first. Check its public availability, and in
             // FastFetch when signed in with GitHub download straight from AzusaDB without waiting on lua.tools.
@@ -132,11 +134,43 @@ public class PluginAddService(
                 }
             }
 
+            // Hubcap fast-path (when AzusaDB couldn't serve this game and a Hubcap key is configured).
+            bool hubcapAvailable = false;
+            if (!string.IsNullOrEmpty(hubcapKey))
+            {
+                var hs = await hubcap.CheckStatusAsync(hubcapKey, appId.ToString());
+                hubcapAvailable = hs?.ManifestFileExists == true;
+            }
+
+            if (state.FastFetch && hubcapAvailable)
+            {
+                var stats = await hubcap.GetStatsAsync(hubcapKey!);
+                if (stats?.CanMakeRequests == true)
+                {
+                    var hubMeta = SourceMeta.Get(SourceMeta.HubcapSourceName);
+                    var hubRow = new SourceRow
+                    {
+                        Name = SourceMeta.HubcapSourceName,
+                        DisplayName = hubMeta.DisplayName ?? SourceMeta.HubcapSourceName,
+                        Status = "available",
+                        NeedsKey = true,
+                        Stats = $"{stats.DailyUsage}/{stats.DailyLimit}",
+                    };
+                    if (nameTask is not null) state.GameName = await nameTask;
+                    PublishSources(state, new List<SourceRow> { hubRow }, appId);
+                    await DownloadAsync(appId, state, hubRow);
+                    return;
+                }
+            }
+
             Dictionary<string, string> statuses;
             try { statuses = await api.CheckSourcesAsync(appId.ToString()); }
             catch { statuses = []; }
 
             statuses[AzusaDbService.SourceName] = azusaAvailable ? "available" : "unavailable";
+            statuses[SourceMeta.HubcapSourceName] = string.IsNullOrEmpty(hubcapKey)
+                ? "unknown"
+                : (hubcapAvailable ? "available" : "unavailable");
 
             var rows = statuses
                 .OrderByDescending(kv => SourceMeta.Get(kv.Key).Priority)
@@ -153,14 +187,17 @@ public class PluginAddService(
                 }).ToList();
 
             var azusaRows = rows.Where(r => SourceMeta.IsAzusaDb(r.Name)).ToList();
+            var hubcapRows = rows.Where(r => r.NeedsKey && !SourceMeta.IsAzusaDb(r.Name)).ToList();
             if (string.IsNullOrEmpty(azusaKey))
                 foreach (var r in azusaRows) r.Locked = true;
+            if (string.IsNullOrEmpty(hubcapKey))
+                foreach (var r in hubcapRows) r.Locked = true;
 
             if (nameTask is not null) state.GameName = await nameTask;
 
             if (state.FastFetch)
             {
-                await FillAzusaBadgeAsync(azusaRows, azusaKey);
+                await FillKeyBadgesAsync(azusaRows, azusaKey, hubcapRows, hubcapKey);
                 PublishSources(state, rows, appId);
 
                 var best = rows.FirstOrDefault(r => r.CanDownload);
@@ -170,7 +207,7 @@ public class PluginAddService(
             }
 
             PublishSources(state, rows, appId);
-            await FillBadgesAsync(rows, azusaRows, azusaKey);
+            await FillBadgesAsync(rows, azusaRows, azusaKey, hubcapRows, hubcapKey);
         }
         catch (Exception ex)
         {
@@ -193,11 +230,23 @@ public class PluginAddService(
         try { return (await api.GetDetailsAsync(appId.ToString()))?.Name; } catch { return null; }
     }
 
-    private async Task FillBadgesAsync(List<SourceRow> rows, List<SourceRow> azusaRows, string? azusaKey)
+    private async Task FillBadgesAsync(
+        List<SourceRow> rows,
+        List<SourceRow> azusaRows, string? azusaKey,
+        List<SourceRow> hubcapRows, string? hubcapKey)
     {
-        var keyTask = FillAzusaBadgeAsync(azusaRows, azusaKey);
+        var keyTask = FillKeyBadgesAsync(azusaRows, azusaKey, hubcapRows, hubcapKey);
         var standardTask = !auth.IsGuest ? FillStandardBadgeAsync(rows) : Task.CompletedTask;
         await Task.WhenAll(keyTask, standardTask);
+    }
+
+    private async Task FillKeyBadgesAsync(
+        List<SourceRow> azusaRows, string? azusaKey,
+        List<SourceRow> hubcapRows, string? hubcapKey)
+    {
+        var azTask = FillAzusaBadgeAsync(azusaRows, azusaKey);
+        var hcTask = FillHubcapBadgeAsync(hubcapRows, hubcapKey);
+        await Task.WhenAll(azTask, hcTask);
     }
 
     private async Task FillAzusaBadgeAsync(List<SourceRow> azusaRows, string? azusaKey)
@@ -207,6 +256,21 @@ public class PluginAddService(
         {
             var stats = await auth.RefreshStatsAsync() ?? auth.CurrentStats;
             foreach (var r in azusaRows)
+            {
+                r.Locked = stats?.CanMakeRequests != true;
+                if (stats is not null) r.Stats = $"{stats.DailyUsage}/{stats.DailyLimit}";
+            }
+        }
+        catch { }
+    }
+
+    private async Task FillHubcapBadgeAsync(List<SourceRow> hubcapRows, string? hubcapKey)
+    {
+        if (hubcapRows.Count == 0 || string.IsNullOrEmpty(hubcapKey)) return;
+        try
+        {
+            var stats = await hubcap.GetStatsAsync(hubcapKey);
+            foreach (var r in hubcapRows)
             {
                 r.Locked = stats?.CanMakeRequests != true;
                 if (stats is not null) r.Stats = $"{stats.DailyUsage}/{stats.DailyLimit}";

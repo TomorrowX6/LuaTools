@@ -200,6 +200,100 @@
                 </StackPanel>
             </Border>
 
+            <!-- Hubcap API key -->
+            <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_Section_Hubcap}" />
+            <Border Style="{StaticResource SettingsCard}">
+                <StackPanel Margin="14,12">
+                    <!-- Active key: stats card -->
+                    <StackPanel Visibility="{Binding HubcapIsKeyConfigured, Converter={StaticResource BoolToVis}}">
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:Button
+                                HorizontalAlignment="Left"
+                                Appearance="Secondary"
+                                Command="{Binding RefreshHubcapStatsCommand}"
+                                Content="{x:Static res:Strings.Settings_HubcapRefresh}"
+                                Icon="{ui:SymbolIcon ArrowSync24}" />
+                            <ui:Button
+                                Grid.Column="1"
+                                Command="{Binding ClearHubcapKeyCommand}"
+                                Content="{x:Static res:Strings.Settings_HubcapClear}"
+                                Icon="{ui:SymbolIcon Dismiss24}" />
+                        </Grid>
+                        <Border
+                            Margin="0,0,0,10"
+                            Padding="12"
+                            Background="#08FFFFFF"
+                            BorderBrush="#12FFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Visibility="{Binding ShowHubcapStats, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <ProgressBar
+                                    Height="6"
+                                    IsIndeterminate="{Binding HubcapStatsPending}"
+                                    Maximum="1"
+                                    Minimum="0"
+                                    Value="{Binding HubcapUsagePercent, Mode=OneWay}" />
+                                <TextBlock
+                                    Margin="0,8,0,0"
+                                    FontSize="13"
+                                    Text="{Binding HubcapStatsText}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Key input: shown when no Hubcap key is saved -->
+                    <StackPanel Visibility="{Binding HubcapIsKeyConfigured, Converter={StaticResource InverseBoolToVis}}">
+                        <TextBlock
+                            FontSize="13"
+                            FontWeight="Medium"
+                            Text="{x:Static res:Strings.Settings_HubcapKey}" />
+                        <TextBlock
+                            Margin="0,4,0,0"
+                            FontSize="12"
+                            Foreground="#6b7280"
+                            Text="{x:Static res:Strings.Settings_HubcapKey_Hint}"
+                            TextWrapping="Wrap" />
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox
+                                FontFamily="Consolas"
+                                PlaceholderText="{x:Static res:Strings.Settings_HubcapKeyPlaceholder}"
+                                Text="{Binding HubcapKeyInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <ui:Button
+                                Grid.Column="1"
+                                Margin="8,0,0,0"
+                                Appearance="Primary"
+                                Command="{Binding ValidateAndSaveHubcapKeyCommand}"
+                                Content="{x:Static res:Strings.Settings_HubcapValidate}"
+                                IsEnabled="{Binding CanEditHubcapKey}" />
+                        </Grid>
+                        <TextBlock
+                            Margin="0,8,0,0"
+                            FontSize="12"
+                            Foreground="{Binding HubcapKeyStatusColor}"
+                            Text="{Binding HubcapKeyStatus}"
+                            TextWrapping="Wrap"
+                            Visibility="{Binding HubcapKeyStatus, Converter={StaticResource NullToCollapsed}}" />
+                        <TextBlock
+                            Margin="0,8,0,0"
+                            FontSize="12"
+                            Foreground="#6b7280">
+                            <Run Text="{x:Static res:Strings.Settings_HubcapGetKey}" />
+                            <Hyperlink Command="{Binding OpenHubcapCommand}" Foreground="#a78bfa">hubcapmanifest.com</Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Install behavior -->
             <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_Section_Install}" />
             <Border Style="{StaticResource SettingsCard}">

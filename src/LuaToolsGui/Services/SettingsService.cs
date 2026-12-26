@@ -33,6 +33,10 @@ public class AppSettings
     // UI language as a BCP-47 tag ("en", "zh-Hans"). Null = follow the Windows display language.
     public string? Language { get; set; }
 
+    // The user's own Hubcap (hubcapmanifest.com) API key ("smm_…"). Null = not configured; Hubcap
+    // stays locked until set. Stored locally. The app calls Hubcap directly with it.
+    public string? HubcapApiKey { get; set; }
+
     // When true, register the app to launch on Windows sign-in (HKCU …\Run). Nullable so "never set"
     // (→ default OFF) is distinguishable from an explicit choice.
     public bool? StartWithWindows { get; set; }
@@ -113,6 +117,13 @@ public class SettingsService
     {
         get => _settings.Language;
         set { _settings.Language = string.IsNullOrWhiteSpace(value) ? null : value; Save(); }
+    }
+
+    /// <summary>The user's Hubcap API key ("smm_…"), or null if not configured.</summary>
+    public string? HubcapApiKey
+    {
+        get => _settings.HubcapApiKey;
+        set { _settings.HubcapApiKey = string.IsNullOrWhiteSpace(value) ? null : value; Save(); }
     }
 
     /// <summary>When true, the app is registered to launch on Windows sign-in (default OFF).</summary>
@@ -206,6 +217,7 @@ public class SettingsService
             && _settings.BuildsPageSize is null
             && _settings.DnsMode is null
             && _settings.Language is null
+            && _settings.HubcapApiKey is null
             && _settings.StartWithWindows is null
             && _settings.MinimizeToTray is null
             && _settings.FastFetch is null;

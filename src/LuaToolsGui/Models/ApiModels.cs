@@ -174,11 +174,14 @@ public class StoredAuth
 /// <summary>Per-source UI metadata.</summary>
 public static class SourceMeta
 {
+    public const string HubcapSourceName = "Sadie (Morrenus)";
+
     public record Meta(string? DisplayName = null, string? DiscordUrl = null, bool RequiresUserKey = false, int Priority = 0);
 
     public static readonly Dictionary<string, Meta> All = new()
     {
         ["AzusaDB"] = new(DisplayName: "AzusaDB (db.000.moe)", RequiresUserKey: true, Priority: 2),
+        [HubcapSourceName] = new(DisplayName: "Sadie (Hubcap)", DiscordUrl: "https://discord.gg/hubcapsmanifest", RequiresUserKey: true, Priority: 1),
         ["Ryuu"] = new(DiscordUrl: "https://discord.gg/manifests"),
         ["TwentyTwo Cloud"] = new(DiscordUrl: "https://discord.gg/RrukXPyv5b"),
         ["Sushi"] = new(DiscordUrl: "https://discord.gg/hMdv5dQhcN"),
@@ -189,4 +192,7 @@ public static class SourceMeta
 
     public static bool IsAzusaDb(string? name) =>
         string.Equals(name, "AzusaDB", StringComparison.OrdinalIgnoreCase);
+
+    public static bool IsHubcap(string? name) =>
+        string.Equals(name, HubcapSourceName, StringComparison.OrdinalIgnoreCase);
 }

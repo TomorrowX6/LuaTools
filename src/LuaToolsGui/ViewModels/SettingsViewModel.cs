@@ -21,6 +21,7 @@ public partial class SettingsViewModel : ObservableObject
     private readonly SettingsService _settings;
     private readonly AuthService _auth;
     private readonly SteamService _steam;
+    private readonly HubcapService _hubcap;
     private readonly UpdateService _updates;
 
     [ObservableProperty] private string? _displayName;
@@ -63,6 +64,43 @@ public partial class SettingsViewModel : ObservableObject
 
     public bool AccountStatsPending => IsRealUser && AccountStats is null;
     public string AccountStatsText => AccountStatsDisplay ?? Resources.Strings.Common_Loading;
+
+    // ── Hubcap API key ──────────────────────────────────────────────
+    [ObservableProperty] private string _hubcapKeyInput = "";
+    [ObservableProperty] private string? _hubcapKeyStatus;
+    [ObservableProperty] private string _hubcapKeyStatusColor = "#22c55e";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHubcapStats))]
+    [NotifyPropertyChangedFor(nameof(HubcapStatsPending))]
+    [NotifyPropertyChangedFor(nameof(HubcapStatsText))]
+    private bool _hubcapIsKeyConfigured;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanEditHubcapKey))]
+    private bool _isValidatingHubcapKey;
+
+    public bool CanEditHubcapKey => !IsValidatingHubcapKey;
+
+    [ObservableProperty] private bool _isRefreshingHubcapStats;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HubcapStatsDisplay))]
+    [NotifyPropertyChangedFor(nameof(HubcapStatsText))]
+    [NotifyPropertyChangedFor(nameof(HubcapStatsPending))]
+    [NotifyPropertyChangedFor(nameof(HubcapUsagePercent))]
+    [NotifyPropertyChangedFor(nameof(ShowHubcapStats))]
+    private HubcapStats? _hubcapStats;
+
+    public string? HubcapStatsDisplay =>
+        HubcapStats is not null ? FormatAccountStats(HubcapStats) : null;
+
+    public double HubcapUsagePercent =>
+        HubcapStats is { DailyLimit: > 0 } ? (double)HubcapStats.DailyUsage / HubcapStats.DailyLimit : 0;
+
+    public bool ShowHubcapStats => HubcapIsKeyConfigured;
+    public bool HubcapStatsPending => HubcapIsKeyConfigured && HubcapStats is null;
+    public string HubcapStatsText => HubcapStatsDisplay ?? Resources.Strings.Common_Loading;
 
     // ── Steam location ──────────────────────────────────────────────
     [ObservableProperty] private string _steamPath = "";
@@ -212,11 +250,12 @@ public partial class SettingsViewModel : ObservableObject
 
     private bool CanCheckForUpdates() => !IsCheckingForUpdates;
 
-    public SettingsViewModel(SettingsService settings, AuthService auth, SteamService steam, UpdateService updates)
+    public SettingsViewModel(SettingsService settings, AuthService auth, SteamService steam, HubcapService hubcap, UpdateService updates)
     {
         _settings = settings;
         _auth = auth;
         _steam = steam;
+        _hubcap = hubcap;
         _updates = updates;
         _auth.AuthStateChanged += RefreshAccount;
         RefreshAccount();
@@ -225,6 +264,7 @@ public partial class SettingsViewModel : ObservableObject
         _fastFetch = settings.FastFetch;
         _startWithWindows = settings.StartWithWindows;
         _minimizeToTray = settings.MinimizeToTray;
+        _hubcapIsKeyConfigured = !string.IsNullOrEmpty(settings.HubcapApiKey);
 
         _suppressLanguagePrompt = true;
         _selectedLanguage = LanguageOptions.FirstOrDefault(o => o.Tag == settings.Language) ?? LanguageOptions[0];
@@ -329,13 +369,89 @@ public partial class SettingsViewModel : ObservableObject
         Process.Start(new ProcessStartInfo(AppConfig.AzusaDbBaseUrl) { UseShellExecute = true });
 
     [RelayCommand]
+    private void OpenHubcap() =>
+        Process.Start(new ProcessStartInfo(AppConfig.HubcapBaseUrl) { UseShellExecute = true });
+
+    [RelayCommand]
     private void SignOut() => _auth.SignOut();
 
     public void OnViewLoaded()
     {
         if (IsRealUser)
             RefreshQuotaCommand.Execute(null);
+        if (HubcapIsKeyConfigured)
+            RefreshHubcapStatsCommand.Execute(null);
         FastFetch = _settings.FastFetch;
+    }
+
+    [RelayCommand]
+    private async Task RefreshHubcapStatsAsync()
+    {
+        string? key = _settings.HubcapApiKey;
+        if (string.IsNullOrEmpty(key)) return;
+
+        IsRefreshingHubcapStats = true;
+        try
+        {
+            HubcapStats = await _hubcap.GetStatsAsync(key);
+        }
+        catch
+        {
+            HubcapStats = null;
+        }
+        finally
+        {
+            IsRefreshingHubcapStats = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ValidateAndSaveHubcapKeyAsync()
+    {
+        string key = HubcapKeyInput.Trim();
+
+        if (!HubcapService.IsValidKeyFormat(key))
+        {
+            ShowHubcapStatus(Resources.Strings.Settings_HubcapKeyBad, isError: true);
+            return;
+        }
+
+        IsValidatingHubcapKey = true;
+        try
+        {
+            var stats = await _hubcap.GetStatsAsync(key);
+            if (stats is null)
+            {
+                ShowHubcapStatus(Resources.Strings.Settings_HubcapKeyError, isError: true);
+                return;
+            }
+
+            _settings.HubcapApiKey = key;
+            HubcapIsKeyConfigured = true;
+            HubcapKeyInput = "";
+            HubcapKeyStatus = null;
+            HubcapStats = stats;
+        }
+        finally
+        {
+            IsValidatingHubcapKey = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ClearHubcapKey()
+    {
+        _settings.HubcapApiKey = null;
+        HubcapIsKeyConfigured = false;
+        HubcapKeyInput = "";
+        HubcapKeyStatus = null;
+        HubcapStats = null;
+    }
+
+    private void ShowHubcapStatus(string text, bool isError)
+    {
+        HubcapKeyStatus = text;
+        HubcapKeyStatusColor = isError ? "#f87171" : "#22c55e";
     }
 
     private static string FormatAccountStats(HubcapStats stats)

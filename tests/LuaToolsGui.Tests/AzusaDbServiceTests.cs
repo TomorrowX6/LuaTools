@@ -26,19 +26,91 @@ public class AzusaDbServiceTests
     }
 
     [Fact]
-    public void SourceMeta_DefaultsToAzusaDbFirst()
+    public void SourceMeta_DefaultsToAzusaDbFirst_ThenHubcap()
     {
         Assert.Equal("https://db.000.moe", AppConfig.AzusaDbBaseUrl);
+        Assert.Equal("https://hubcapmanifest.com", AppConfig.HubcapBaseUrl);
         Assert.Equal("https://github.com/TomorrowX6/LuaTools", AppConfig.GithubReleasesRepo);
         Assert.True(SourceMeta.IsAzusaDb(AzusaDbService.SourceName));
+        Assert.True(SourceMeta.IsHubcap(SourceMeta.HubcapSourceName));
         Assert.True(SourceMeta.Get(AzusaDbService.SourceName).RequiresUserKey);
+        Assert.True(SourceMeta.Get(SourceMeta.HubcapSourceName).RequiresUserKey);
 
-        string[] sources = ["Ryuu", "Sushi", "AzusaDB"];
+        string[] sources = ["Ryuu", SourceMeta.HubcapSourceName, "Sushi", "AzusaDB"];
         var ordered = sources
             .OrderByDescending(s => SourceMeta.Get(s).Priority)
             .ToArray();
         Assert.Equal("AzusaDB", ordered[0]);
-        Assert.Equal(3, ordered.Length);
+        Assert.Equal(SourceMeta.HubcapSourceName, ordered[1]);
+        Assert.Equal(4, ordered.Length);
+    }
+
+    [Theory]
+    [InlineData("smm_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", true)]
+    [InlineData("sk-0123456789abcdef0123456789abcdef0123456789abcdef", false)]
+    [InlineData("smm_short", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void Hubcap_IsValidKeyFormat_MatchesSpec(string? key, bool expected)
+    {
+        Assert.Equal(expected, HubcapService.IsValidKeyFormat(key));
+    }
+
+    [Fact]
+    public async Task Hubcap_CheckStatus_GetStats_And_DownloadManifest_Work()
+    {
+        const string hubcapKey = "smm_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        string? seenStatusAuth = null;
+        string? seenStatsQuery = null;
+        string? seenDownloadPathAndQuery = null;
+
+        var handler = new StubHandler(req =>
+        {
+            if (req.RequestUri!.AbsolutePath == "/api/v1/status/1091500")
+            {
+                seenStatusAuth = req.Headers.Authorization?.ToString();
+                return JsonResp("""{"status":"available","manifest_file_exists":true}""");
+            }
+            if (req.RequestUri.AbsolutePath == "/api/v1/user/stats")
+            {
+                seenStatsQuery = req.RequestUri.Query;
+                return JsonResp("""{"user_id":"1","daily_usage":2,"daily_limit":25,"can_make_requests":true,"api_key_expires_at":"2027-01-01T00:00:00Z"}""");
+            }
+            if (req.RequestUri.AbsolutePath == "/api/v1/manifest/1091500")
+            {
+                seenDownloadPathAndQuery = req.RequestUri.PathAndQuery;
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new ByteArrayContent([0x50, 0x4B, 0x03, 0x04]),
+                };
+            }
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        });
+
+        using var http = new HttpClient(handler) { BaseAddress = new Uri(AppConfig.HubcapBaseUrl) };
+        var svc = new HubcapService(http);
+
+        var status = await svc.CheckStatusAsync(hubcapKey, "1091500");
+        Assert.NotNull(status);
+        Assert.True(status!.ManifestFileExists);
+        Assert.Equal($"Bearer {hubcapKey}", seenStatusAuth);
+
+        var stats = await svc.GetStatsAsync(hubcapKey);
+        Assert.NotNull(stats);
+        Assert.Equal($"?api_key={hubcapKey}", seenStatsQuery);
+        Assert.Equal(2, stats!.DailyUsage);
+        Assert.Equal(25, stats.DailyLimit);
+
+        var file = await svc.DownloadManifestAsync("1091500", hubcapKey, null);
+        try
+        {
+            Assert.Equal($"/api/v1/manifest/1091500?api_key={hubcapKey}", seenDownloadPathAndQuery);
+            Assert.True(File.Exists(file.FilePath));
+        }
+        finally
+        {
+            if (File.Exists(file.FilePath)) File.Delete(file.FilePath);
+        }
     }
 
     [Fact]
