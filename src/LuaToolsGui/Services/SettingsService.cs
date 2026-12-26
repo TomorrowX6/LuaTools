@@ -13,9 +13,9 @@ public class AppSettings
     public string? SelectedMode { get; set; }
 
     // ── Install behavior ─────────────────────────────────────────────
-    // When true (default), installs comment out setManifestid() lines and skip copying .manifest
+    // When true, installs comment out setManifestid() lines and skip copying .manifest
     // files, so games aren't pinned to a version and Steam keeps them updated. Nullable so we can
-    // tell "never set" (→ default ON) from an explicit user choice.
+    // tell "never set" (→ default OFF) from an explicit user choice.
     public bool? AutoUpdateApps { get; set; }
 
     // Manage-page results-per-page. 0 = "All" (single infinite scroll). Nullable so "never set"
@@ -79,10 +79,10 @@ public class SettingsService
         set { _settings.SelectedMode = string.IsNullOrWhiteSpace(value) ? null : value; Save(); }
     }
 
-    /// <summary>When true (default), installs don't lock manifests so apps keep auto-updating.</summary>
+    /// <summary>When true, installs don't lock manifests so apps keep auto-updating (default OFF).</summary>
     public bool AutoUpdateApps
     {
-        get => _settings.AutoUpdateApps ?? true; // default ON
+        get => _settings.AutoUpdateApps ?? false; // default OFF
         set { _settings.AutoUpdateApps = value; Save(); }
     }
 

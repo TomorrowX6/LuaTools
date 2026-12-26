@@ -110,7 +110,6 @@ public partial class OnboardingViewModel : ObservableObject
 
             if (applyRecommended)
             {
-                _settings.FastFetch = true;
                 var result = await _unlocker.InstallAsync(UnlockerMode.Bst); // the Recommended mode
                 if (!result.Success)
                     _toast.Show(Resources.Strings.Onboarding_Title, result.Error ?? "", error: true);
