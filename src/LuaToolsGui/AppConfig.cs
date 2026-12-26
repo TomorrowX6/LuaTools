@@ -18,6 +18,9 @@ public static class AppConfig
     // startup lets the app prompt the user to re-link their full lua.tools account.
     public const string BotAccountEmailDomain = "@bot.lua.tools";
 
+    // AzusaDB (db.000.moe): primary default direct Lua source using the user's personal sk-… API key.
+    public const string AzusaDbBaseUrl = "https://db.000.moe";
+
     // Hubcap (hubcapmanifest.com): the app talks to this directly with the user's own API key
     // (no lua.tools proxy). Key + stats are managed in Settings; key-gated source downloads hit it.
     public const string HubcapBaseUrl = "https://hubcapmanifest.com";

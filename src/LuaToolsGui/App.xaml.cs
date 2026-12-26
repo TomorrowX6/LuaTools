@@ -55,6 +55,7 @@ public partial class App : Application
                 services.AddTransient<DropInstallViewModel>(); // one per page (Home, Add)
                 services.AddSingleton<AuthService>();
                 services.AddSingleton<LuaToolsApiClient>();
+                services.AddSingleton<AzusaDbService>();
                 services.AddSingleton<HubcapService>();
                 services.AddSingleton<UpdateService>();
                 // Central download queue. Singleton + hosted service (same pattern as HttpServerService

@@ -313,14 +313,23 @@ public class HttpServerService : IHostedService
 
     private async Task<(int, string)> HandleCheckSources(long appId)
     {
-        // Dynamic source list from the app's real manifest backend (same call the app's
-        // DownloadViewModel uses). Sources have no per-source URL. Downloads go through
-        // the app's authenticated proxy by source NAME (see HandleDownload).
         try
         {
             var api = _services.GetRequiredService<LuaToolsApiClient>();
-            var statuses = await api.CheckSourcesAsync(appId.ToString());
+            var azusa = _services.GetRequiredService<AzusaDbService>();
+            var settings = _services.GetRequiredService<SettingsService>();
+
+            var azTask = azusa.CheckStatusAsync(appId.ToString());
+            Dictionary<string, string> statuses;
+            try { statuses = await api.CheckSourcesAsync(appId.ToString()); }
+            catch { statuses = []; }
+
+            var azStatus = await azTask;
+            statuses[AzusaDbService.SourceName] = azStatus?.ManifestFileExists == true ? "available" : "unavailable";
+
+            string defaultSource = settings.DefaultSource;
             var results = statuses
+                .OrderByDescending(kv => Models.SourceMeta.GetSortOrder(kv.Key, defaultSource))
                 .Select(kv => (object)new { name = kv.Key, available = kv.Value == "available", url = (string?)null })
                 .ToList();
             return (200, Json(new { success = true, results }));
@@ -352,7 +361,8 @@ public class HttpServerService : IHostedService
             return (409, JsonErr("Download already in progress for this app"));
 
         var jobs = _services.GetRequiredService<Services.Downloads.ManifestJobFactory>();
-        _downloads[appId] = queue.Enqueue(jobs.CreateManifestJob(appId, null, source, needsKey: false));
+        bool needsKey = Models.SourceMeta.Get(source).RequiresUserKey;
+        _downloads[appId] = queue.Enqueue(jobs.CreateManifestJob(appId, null, source, needsKey));
 
         return (200, Json(new { success = true }));
     }

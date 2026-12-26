@@ -645,4 +645,21 @@ public static class Strings
     public static string Depot_Err_NoKeyFor => Get(nameof(Depot_Err_NoKeyFor));
     public static string Builds_Select_SharedHint => Get(nameof(Builds_Select_SharedHint));
     public static string Downloads_ClearHistory_Confirm => Get(nameof(Downloads_ClearHistory_Confirm));
+
+    // ── AzusaDB (db.000.moe) ──
+    public static string Settings_Section_AzusaDb => Get(nameof(Settings_Section_AzusaDb));
+    public static string Settings_AzusaDbKey => Get(nameof(Settings_AzusaDbKey));
+    public static string Settings_AzusaDbKey_Hint => Get(nameof(Settings_AzusaDbKey_Hint));
+    public static string Settings_AzusaDbKeyPlaceholder => Get(nameof(Settings_AzusaDbKeyPlaceholder));
+    public static string Settings_AzusaDbKeyBad => Get(nameof(Settings_AzusaDbKeyBad));
+    public static string Settings_AzusaDbKeyError => Get(nameof(Settings_AzusaDbKeyError));
+    public static string Settings_DefaultSource => Get(nameof(Settings_DefaultSource));
+    public static string Settings_DefaultSource_Hint => Get(nameof(Settings_DefaultSource_Hint));
+    public static string Settings_DefaultSource_Auto => Get(nameof(Settings_DefaultSource_Auto));
+    public static string Add_NeedsAzusaDbKey => Get(nameof(Add_NeedsAzusaDbKey));
+    public static string Add_NeedsAzusaDbKey_Tip => Get(nameof(Add_NeedsAzusaDbKey_Tip));
+    public static string AzusaDb_Err_InvalidKey => Get(nameof(AzusaDb_Err_InvalidKey));
+    public static string AzusaDb_Err_LimitReached => Get(nameof(AzusaDb_Err_LimitReached));
+    public static string AzusaDb_Err_NoLua => Get(nameof(AzusaDb_Err_NoLua));
+    public static string AzusaDb_Err_DownloadFailed => Get(nameof(AzusaDb_Err_DownloadFailed));
 }

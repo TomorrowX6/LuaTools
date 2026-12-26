@@ -20,6 +20,12 @@ public partial class SourceRowViewModel : ObservableObject
     public string Status { get; }
     public string? DiscordUrl { get; }
     public bool NeedsKey { get; }
+    public string NeedsKeyText => SourceMeta.IsAzusaDb(Name)
+        ? Resources.Strings.Add_NeedsAzusaDbKey
+        : Resources.Strings.Add_NeedsHubcapKey;
+    public string NeedsKeyTip => SourceMeta.IsAzusaDb(Name)
+        ? Resources.Strings.Add_NeedsAzusaDbKey_Tip
+        : Resources.Strings.Add_NeedsHubcapKey_Tip;
 
     public bool IsAvailable => Status == "available";
     public string StatusLabel => Status.ToUpperInvariant();
@@ -78,6 +84,7 @@ public record FeaturedItem(long AppId, string Name, string? Image);
 public partial class DownloadViewModel : ObservableObject
 {
     private readonly LuaToolsApiClient _api;
+    private readonly AzusaDbService _azusaDb;
     private readonly HubcapService _hubcap;
     private readonly SettingsService _settings;
     private readonly AuthService _auth;
@@ -320,13 +327,14 @@ public partial class DownloadViewModel : ObservableObject
     /// page exposes the same toggle, and both VMs are singletons that otherwise only read it at startup.</summary>
     public void SyncFastFetch() => FastFetch = _settings.FastFetch;
 
-    public DownloadViewModel(LuaToolsApiClient api, HubcapService hubcap, SettingsService settings,
+    public DownloadViewModel(LuaToolsApiClient api, AzusaDbService azusaDb, HubcapService hubcap, SettingsService settings,
         AuthService auth, ToastService toast, LuaInstaller installer,
         SteamAppListCache appList, SteamAppInfoCache appInfo, SteamDepotInfo depotInfo,
         HardwareAppIdService hardware, DropInstallViewModel drop,
         DownloadQueue queue, ManifestJobFactory jobs)
     {
         _api = api;
+        _azusaDb = azusaDb;
         _hubcap = hubcap;
         _settings = settings;
         _auth = auth;
@@ -533,17 +541,24 @@ public partial class DownloadViewModel : ObservableObject
             }
             else
             {
-                var statuses = await _api.CheckSourcesAsync(Details.AppId.ToString());
+                string appid = Details.AppId.ToString();
+                var apiTask = SafeCheckApiSourcesAsync(appid);
+                var azusaTask = _azusaDb.CheckStatusAsync(appid);
+                var hubcapTask = CheckHubcapStatusAsync(appid);
+                await Task.WhenAll(apiTask, azusaTask, hubcapTask);
 
-                // The manifest backend no longer reports the Hubcap/Morrenus source. Synthesize it
-                // ourselves from a direct Hubcap status check (or show it locked if no key is set).
-                await AddHubcapSourceAsync(statuses, Details.AppId.ToString());
+                var statuses = apiTask.Result;
+                statuses[AzusaDbService.SourceName] = azusaTask.Result?.ManifestFileExists == true
+                    ? "available"
+                    : "unavailable";
+                statuses[HubcapSourceName] = hubcapTask.Result;
 
-                // Premium (key-gated) sources first, like the website
-                foreach (var (name, status) in statuses.OrderByDescending(kv => SourceMeta.Get(kv.Key).RequiresUserKey ? 1 : 0))
+                // Default source first (AzusaDB by default), then built-in priority (AzusaDB > Hubcap > standard).
+                string defaultSource = _settings.DefaultSource;
+                foreach (var (name, status) in statuses.OrderByDescending(kv => SourceMeta.GetSortOrder(kv.Key, defaultSource)))
                     Sources.Add(new SourceRowViewModel(this, name, status));
 
-                await ApplyHubcapStateAsync();
+                await ApplyKeySourceStatesAsync();
 
                 if (FastFetch)
                 {
@@ -580,41 +595,44 @@ public partial class DownloadViewModel : ObservableObject
     /// <summary>The Hubcap source name as the website/source-meta keys it.</summary>
     private const string HubcapSourceName = "Sadie (Morrenus)";
 
-    /// <summary>
-    /// Inject the Hubcap row into the source-status map. The manifest backend no longer returns it, so
-    /// availability comes from a direct Hubcap status check using the user's own key. With no key we still
-    /// surface the row (as "available") so it shows up locked with the "needs a key" hint.
-    /// </summary>
-    private async Task AddHubcapSourceAsync(Dictionary<string, string> statuses, string appid)
+    private async Task<Dictionary<string, string>> SafeCheckApiSourcesAsync(string appid)
     {
-        string? key = _settings.HubcapApiKey;
-        if (string.IsNullOrEmpty(key))
-        {
-            // No key → we genuinely can't check (the status endpoint needs the key). Mark it "unknown"
-            // so the row shows up locked with the "needs a key" hint and NO misleading availability badge.
-            statuses[HubcapSourceName] = "unknown";
-            return;
-        }
-
-        var status = await _hubcap.CheckStatusAsync(key, appid);
-        statuses[HubcapSourceName] = status?.ManifestFileExists == true ? "available" : "unavailable";
+        try { return await _api.CheckSourcesAsync(appid); }
+        catch { return []; }
     }
 
-    private async Task ApplyHubcapStateAsync()
+    private async Task<string> CheckHubcapStatusAsync(string appid)
     {
-        var keyRows = Sources.Where(s => s.NeedsKey).ToList();
-        if (keyRows.Count == 0) return;
-
-        // No key configured → lock the premium rows (the row shows the "needs Hubcap key" hint).
         string? key = _settings.HubcapApiKey;
+        if (string.IsNullOrEmpty(key)) return "unknown";
+        var status = await _hubcap.CheckStatusAsync(key, appid);
+        return status?.ManifestFileExists == true ? "available" : "unavailable";
+    }
+
+    private async Task ApplyKeySourceStatesAsync()
+    {
+        var azusaRows = Sources.Where(s => SourceMeta.IsAzusaDb(s.Name)).ToList();
+        var hubcapRows = Sources.Where(s => s.NeedsKey && !SourceMeta.IsAzusaDb(s.Name)).ToList();
+
+        Task azusaTask = ApplySingleKeySourceStateAsync(
+            azusaRows, _settings.AzusaDbApiKey, key => _azusaDb.GetStatsAsync(key));
+        Task hubcapTask = ApplySingleKeySourceStateAsync(
+            hubcapRows, _settings.HubcapApiKey, key => _hubcap.GetStatsAsync(key));
+        await Task.WhenAll(azusaTask, hubcapTask);
+    }
+
+    private static async Task ApplySingleKeySourceStateAsync(
+        List<SourceRowViewModel> rows, string? key, Func<string, Task<HubcapStats?>> fetchStats)
+    {
+        if (rows.Count == 0) return;
         if (string.IsNullOrEmpty(key))
         {
-            foreach (var row in keyRows) row.IsLocked = true;
+            foreach (var row in rows) row.IsLocked = true;
             return;
         }
 
-        var stats = await _hubcap.GetStatsAsync(key);
-        foreach (var row in keyRows)
+        var stats = await fetchStats(key);
+        foreach (var row in rows)
         {
             row.IsLocked = stats?.CanMakeRequests != true;
             if (stats is not null)
@@ -665,10 +683,12 @@ public partial class DownloadViewModel : ObservableObject
     {
         if (Details is null) return null;
 
-        // Hubcap downloads use the user's OWN key and never touch lua.tools, so a guest with a key
+        // AzusaDB & Hubcap downloads use the user's OWN key and never touch lua.tools, so a guest with a key
         // configured can download without signing in. Every other source still needs a lua.tools account.
-        bool hubcapWithKey = source.NeedsKey && !string.IsNullOrEmpty(_settings.HubcapApiKey);
-        if (!hubcapWithKey && await PromptSignInIfGuestAsync(Resources.Strings.Add_SignIn_Download)) return null;
+        bool directWithKey = SourceMeta.IsAzusaDb(source.Name)
+            ? !string.IsNullOrEmpty(_settings.AzusaDbApiKey)
+            : (source.NeedsKey && !string.IsNullOrEmpty(_settings.HubcapApiKey));
+        if (!directWithKey && await PromptSignInIfGuestAsync(Resources.Strings.Add_SignIn_Download)) return null;
 
         Error = null;
         LastDownload = null;
@@ -738,8 +758,8 @@ public partial class DownloadViewModel : ObservableObject
             }
         }
 
-        // Usage just changed: Hubcap against the key's own quota, everything else against the 25/day.
-        _ = needsKey ? ApplyHubcapStateAsync() : RefreshStandardUsageAsync();
+        // Usage just changed: AzusaDB/Hubcap against the key's own quota, everything else against the 25/day.
+        _ = needsKey ? ApplyKeySourceStatesAsync() : RefreshStandardUsageAsync();
     }
 
     // ── Install + overwrite confirm ─────────────────────────────────

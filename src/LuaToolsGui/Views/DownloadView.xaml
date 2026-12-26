@@ -551,8 +551,8 @@
                                         VerticalAlignment="Center"
                                         FontSize="11.5"
                                         Foreground="#a78bfa"
-                                        Text="{x:Static res:Strings.Add_NeedsHubcapKey}"
-                                        ToolTip="{x:Static res:Strings.Add_NeedsHubcapKey_Tip}"
+                                        Text="{Binding NeedsKeyText}"
+                                        ToolTip="{Binding NeedsKeyTip}"
                                         Visibility="{Binding IsLocked, Converter={StaticResource BoolToVis}}" />
                                 </Grid>
 

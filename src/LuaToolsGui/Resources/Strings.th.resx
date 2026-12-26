@@ -665,4 +665,19 @@
   <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>นี่ไม่ใช่คีย์ LuaCloud คัดลอกจาก lua.tools/cloud คีย์จะขึ้นต้นด้วย lc_</value></data>
   <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>เข้าสู่ระบบ LuaTools ก่อน หรือวางคีย์จาก lua.tools/cloud</value></data>
   <data name="LuaCloud_Saved" xml:space="preserve"><value>ตั้งค่า LuaCloud แล้ว รีสตาร์ต Steam เพื่อเริ่มซิงค์</value></data>
+  <data name="Settings_Section_AzusaDb" xml:space="preserve"><value>AZUSADB (DB.000.MOE)</value></data>
+  <data name="Settings_AzusaDbKey" xml:space="preserve"><value>AzusaDB API key</value></data>
+  <data name="Settings_AzusaDbKey_Hint" xml:space="preserve"><value>Paste your personal AzusaDB API key (sk-…) to use db.000.moe directly as the default Lua source.</value></data>
+  <data name="Settings_AzusaDbKeyPlaceholder" xml:space="preserve"><value>Paste your API key (sk-…)</value></data>
+  <data name="Settings_AzusaDbKeyBad" xml:space="preserve"><value>That doesn't look like a valid AzusaDB key (sk-…).</value></data>
+  <data name="Settings_AzusaDbKeyError" xml:space="preserve"><value>Couldn't verify the key. It may be invalid, suspended, or db.000.moe is unreachable.</value></data>
+  <data name="Settings_DefaultSource" xml:space="preserve"><value>Default source</value></data>
+  <data name="Settings_DefaultSource_Hint" xml:space="preserve"><value>Prioritized first in the source list and picked first by FastFetch</value></data>
+  <data name="Settings_DefaultSource_Auto" xml:space="preserve"><value>Auto (lua.tools)</value></data>
+  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>Needs AzusaDB key</value></data>
+  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>Set your AzusaDB API key in Settings to unlock db.000.moe</value></data>
+  <data name="AzusaDb_Err_InvalidKey" xml:space="preserve"><value>Your AzusaDB key is invalid or suspended.</value></data>
+  <data name="AzusaDb_Err_LimitReached" xml:space="preserve"><value>Your AzusaDB daily limit has been reached.</value></data>
+  <data name="AzusaDb_Err_NoLua" xml:space="preserve"><value>No AzusaDB Lua file is available for this app.</value></data>
+  <data name="AzusaDb_Err_DownloadFailed" xml:space="preserve"><value>AzusaDB download failed ({0}).</value></data>
 </root>

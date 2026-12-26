@@ -89,7 +89,7 @@ public class DlcInfo
     [JsonPropertyName("depots")] public List<DlcDepot> Depots { get; set; } = [];
 }
 
-/// <summary>Hubcap (hubcapmanifest.com) <c>/api/v1/user/stats</c> response. Usage for the user's own key.</summary>
+/// <summary>Hubcap / AzusaDB <c>/api/v1/user/stats</c> response. Usage for the user's own key.</summary>
 public class HubcapStats
 {
     [JsonPropertyName("user_id")] public string UserId { get; set; } = "";
@@ -97,6 +97,7 @@ public class HubcapStats
     [JsonPropertyName("daily_limit")] public int DailyLimit { get; set; }
     [JsonPropertyName("can_make_requests")] public bool CanMakeRequests { get; set; }
     [JsonPropertyName("api_key_expires_at")] public string? ApiKeyExpiresAt { get; set; }
+    [JsonPropertyName("api_key_permanent")] public bool ApiKeyPermanent { get; set; }
 }
 
 /// <summary>Hubcap <c>/api/v1/status/{appid}</c> response. Whether a manifest exists (free, no usage count).</summary>
@@ -170,16 +171,35 @@ public class StoredAuth
 /// <summary>Per-source UI metadata, mirroring src/lib/source-meta.ts on the website.</summary>
 public static class SourceMeta
 {
-    public record Meta(string? DisplayName = null, string? DiscordUrl = null, bool RequiresUserKey = false);
+    public record Meta(string? DisplayName = null, string? DiscordUrl = null, bool RequiresUserKey = false, int Priority = 0);
 
     public static readonly Dictionary<string, Meta> All = new()
     {
+        ["AzusaDB"] = new(DisplayName: "AzusaDB (db.000.moe)", RequiresUserKey: true, Priority: 2),
+        ["Sadie (Morrenus)"] = new(DisplayName: "Sadie (Hubcap)", DiscordUrl: "https://discord.gg/hubcapsmanifest", RequiresUserKey: true, Priority: 1),
         ["Ryuu"] = new(DiscordUrl: "https://discord.gg/manifests"),
         ["TwentyTwo Cloud"] = new(DiscordUrl: "https://discord.gg/RrukXPyv5b"),
         ["Sushi"] = new(DiscordUrl: "https://discord.gg/hMdv5dQhcN"),
         ["Skyflare"] = new(DiscordUrl: "https://discord.gg/luatools"),
-        ["Sadie (Morrenus)"] = new(DisplayName: "Sadie (Hubcap)", DiscordUrl: "https://discord.gg/hubcapsmanifest", RequiresUserKey: true),
     };
 
     public static Meta Get(string name) => All.TryGetValue(name, out var m) ? m : new Meta();
+
+    public static bool IsAzusaDb(string? name) =>
+        string.Equals(name, "AzusaDB", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Sort rank for source lists and FastFetch. The configured default source wins first,
+    /// followed by built-in priority (AzusaDB > Hubcap > standard lua.tools sources).</summary>
+    public static int GetSortOrder(string name, string? defaultSource)
+    {
+        int basePriority = Get(name).Priority;
+        if (!string.IsNullOrWhiteSpace(defaultSource)
+            && !string.Equals(defaultSource, "Auto", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(name, defaultSource, StringComparison.OrdinalIgnoreCase))
+            return basePriority + 10;
+        if (string.Equals(defaultSource, "Auto", StringComparison.OrdinalIgnoreCase)
+            && !Get(name).RequiresUserKey)
+            return 10;
+        return basePriority;
+    }
 }

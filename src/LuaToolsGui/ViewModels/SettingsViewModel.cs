@@ -16,11 +16,15 @@ public record LanguageOption(string Display, string? Tag);
 /// "Always", "Never") because it is matched in code; only <see cref="Display"/> is localized.</summary>
 public record DnsModeOption(string Display, string Tag);
 
+/// <summary>A selectable default download source.</summary>
+public record DefaultSourceOption(string Display, string Tag);
+
 public partial class SettingsViewModel : ObservableObject
 {
     private readonly SettingsService _settings;
     private readonly AuthService _auth;
     private readonly SteamService _steam;
+    private readonly AzusaDbService _azusaDb;
     private readonly HubcapService _hubcap;
     private readonly UpdateService _updates;
 
@@ -181,6 +185,58 @@ public partial class SettingsViewModel : ObservableObject
         RequestRestartPrompt?.Invoke();
     }
 
+    // ── Default download source ────────────────────────────────────
+    public ObservableCollection<DefaultSourceOption> DefaultSourceOptions { get; } =
+    [
+        new("AzusaDB (db.000.moe)", AzusaDbService.SourceName),
+        new("Sadie (Hubcap)", "Sadie (Morrenus)"),
+        new(Resources.Strings.Settings_DefaultSource_Auto, "Auto"),
+    ];
+
+    [ObservableProperty] private DefaultSourceOption _selectedDefaultSource = null!;
+
+    partial void OnSelectedDefaultSourceChanged(DefaultSourceOption value)
+    {
+        if (value is not null) _settings.DefaultSource = value.Tag;
+    }
+
+    // ── AzusaDB (db.000.moe) API key ───────────────────────────────
+    [ObservableProperty] private string _azusaDbKeyInput = "";
+    [ObservableProperty] private string? _azusaDbKeyStatus;
+    [ObservableProperty] private string _azusaDbKeyStatusColor = "#22c55e";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowAzusaDbStats))]
+    [NotifyPropertyChangedFor(nameof(AzusaDbStatsPending))]
+    [NotifyPropertyChangedFor(nameof(AzusaDbStatsText))]
+    private bool _azusaDbIsKeyConfigured;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanEditAzusaDbKey))]
+    private bool _isValidatingAzusaDbKey;
+
+    public bool CanEditAzusaDbKey => !IsValidatingAzusaDbKey;
+
+    [ObservableProperty] private bool _isRefreshingAzusaDbStats;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AzusaDbStatsDisplay))]
+    [NotifyPropertyChangedFor(nameof(AzusaDbStatsText))]
+    [NotifyPropertyChangedFor(nameof(AzusaDbStatsPending))]
+    [NotifyPropertyChangedFor(nameof(AzusaDbUsagePercent))]
+    [NotifyPropertyChangedFor(nameof(ShowAzusaDbStats))]
+    private HubcapStats? _azusaDbStats;
+
+    public string? AzusaDbStatsDisplay =>
+        AzusaDbStats is not null ? FormatHubcapStats(AzusaDbStats) : null;
+
+    public double AzusaDbUsagePercent =>
+        AzusaDbStats is { DailyLimit: > 0 } ? (double)AzusaDbStats.DailyUsage / AzusaDbStats.DailyLimit : 0;
+
+    public bool ShowAzusaDbStats => AzusaDbIsKeyConfigured;
+    public bool AzusaDbStatsPending => AzusaDbIsKeyConfigured && AzusaDbStats is null;
+    public string AzusaDbStatsText => AzusaDbStatsDisplay ?? Resources.Strings.Common_Loading;
+
     // ── Hubcap API key ──────────────────────────────────────────────
     /// <summary>The key the user is typing/pasting. Starts blank. The saved key is never shown back.</summary>
     [ObservableProperty] private string _hubcapKeyInput = "";
@@ -288,11 +344,12 @@ public partial class SettingsViewModel : ObservableObject
     private bool CanCheckForUpdates() => !IsCheckingForUpdates;
 
     public SettingsViewModel(SettingsService settings, AuthService auth, SteamService steam,
-        HubcapService hubcap, UpdateService updates)
+        AzusaDbService azusaDb, HubcapService hubcap, UpdateService updates)
     {
         _settings = settings;
         _auth = auth;
         _steam = steam;
+        _azusaDb = azusaDb;
         _hubcap = hubcap;
         _updates = updates;
         _auth.AuthStateChanged += RefreshAccount;
@@ -303,6 +360,7 @@ public partial class SettingsViewModel : ObservableObject
         _donateKeys = settings.DonateKeys;
         _startWithWindows = settings.StartWithWindows; // default OFF. Init without triggering the registry write
         _minimizeToTray = settings.MinimizeToTray;
+        _azusaDbIsKeyConfigured = !string.IsNullOrEmpty(settings.AzusaDbApiKey);
         _hubcapIsKeyConfigured = !string.IsNullOrEmpty(settings.HubcapApiKey);
 
         // Select the saved language (or "System default") without firing the restart prompt.
@@ -310,8 +368,8 @@ public partial class SettingsViewModel : ObservableObject
         _selectedLanguage = LanguageOptions.FirstOrDefault(o => o.Tag == settings.Language) ?? LanguageOptions[0];
         _suppressLanguagePrompt = false;
 
-        // Assign the backing field, not the property: going through the setter would fire the change
-        // handler and write the default straight back to disk on first open.
+        // Assign the backing fields, not the properties, so defaults aren't written back on first open.
+        _selectedDefaultSource = DefaultSourceOptions.FirstOrDefault(o => o.Tag == settings.DefaultSource) ?? DefaultSourceOptions[0];
         _selectedDnsMode = DnsModeOptions.FirstOrDefault(o => o.Tag == settings.DnsMode) ?? DnsModeOptions[0];
     }
 
@@ -420,23 +478,99 @@ public partial class SettingsViewModel : ObservableObject
         Process.Start(new ProcessStartInfo(AppConfig.ApiBaseUrl) { UseShellExecute = true });
 
     [RelayCommand]
+    private void OpenAzusaDb() =>
+        Process.Start(new ProcessStartInfo($"{AppConfig.AzusaDbBaseUrl}/api-keys") { UseShellExecute = true });
+
+    [RelayCommand]
     private void OpenHubcap() =>
         Process.Start(new ProcessStartInfo(AppConfig.HubcapBaseUrl) { UseShellExecute = true });
 
     [RelayCommand]
     private void SignOut() => _auth.SignOut();
 
-    // ── Hubcap key management ───────────────────────────────────────
+    // ── AzusaDB & Hubcap key management ─────────────────────────────
 
-    /// <summary>Called by the View when loaded. Auto-refreshes stats if a key is saved.</summary>
+    /// <summary>Called by the View when loaded. Auto-refreshes stats if keys are saved.</summary>
     public void OnViewLoaded()
     {
+        if (AzusaDbIsKeyConfigured)
+            RefreshAzusaDbStatsCommand.Execute(null);
         if (HubcapIsKeyConfigured)
             RefreshHubcapStatsCommand.Execute(null);
         // Re-sync FastFetch in case the Add screen's toggle changed it this session (both are singletons
         // that only read the setting at construction). No-op if unchanged; a real change writes back the
         // same value, so no feedback loop.
         FastFetch = _settings.FastFetch;
+    }
+
+    [RelayCommand]
+    private async Task RefreshAzusaDbStatsAsync()
+    {
+        string? key = _settings.AzusaDbApiKey;
+        if (string.IsNullOrEmpty(key)) return;
+
+        IsRefreshingAzusaDbStats = true;
+        try
+        {
+            AzusaDbStats = await _azusaDb.GetStatsAsync(key);
+        }
+        catch
+        {
+            AzusaDbStats = null;
+        }
+        finally
+        {
+            IsRefreshingAzusaDbStats = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ValidateAndSaveAzusaDbKeyAsync()
+    {
+        string key = AzusaDbKeyInput.Trim();
+
+        if (!AzusaDbService.IsValidKeyFormat(key))
+        {
+            ShowAzusaDbStatus(Resources.Strings.Settings_AzusaDbKeyBad, isError: true);
+            return;
+        }
+
+        IsValidatingAzusaDbKey = true;
+        try
+        {
+            var stats = await _azusaDb.GetStatsAsync(key);
+            if (stats is null)
+            {
+                ShowAzusaDbStatus(Resources.Strings.Settings_AzusaDbKeyError, isError: true);
+                return;
+            }
+
+            _settings.AzusaDbApiKey = key;
+            AzusaDbIsKeyConfigured = true;
+            AzusaDbKeyInput = "";
+            AzusaDbKeyStatus = null;
+            AzusaDbStats = stats;
+        }
+        finally
+        {
+            IsValidatingAzusaDbKey = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ClearAzusaDbKey()
+    {
+        _settings.AzusaDbApiKey = null;
+        AzusaDbIsKeyConfigured = false;
+        AzusaDbKeyInput = "";
+        AzusaDbKeyStatus = null;
+        AzusaDbStats = null;
+    }
+
+    private void ShowAzusaDbStatus(string text, bool isError)
+    {
+        AzusaDbKeyStatus = text;
+        AzusaDbKeyStatusColor = isError ? "#f87171" : "#22c55e";
     }
 
     /// <summary>Re-fetch usage stats for the saved key. Silent no-op if no key is saved.</summary>
@@ -513,11 +647,13 @@ public partial class SettingsViewModel : ObservableObject
         HubcapKeyStatusColor = isError ? "#f87171" : "#22c55e";
     }
 
-    /// <summary>"4/10 today". Appends "· expires yyyy-MM-dd" when the key has an expiry.</summary>
+    /// <summary>"4/10 today". Appends "· expires yyyy-MM-dd" only for non-permanent keys.</summary>
     private static string FormatHubcapStats(HubcapStats stats)
     {
         string usage = string.Format(Resources.Strings.Settings_HubcapKeyOk, stats.DailyUsage, stats.DailyLimit);
-        if (DateTimeOffset.TryParse(stats.ApiKeyExpiresAt, out var expiry))
+        if (!stats.ApiKeyPermanent
+            && DateTimeOffset.TryParse(stats.ApiKeyExpiresAt, out var expiry)
+            && expiry.Year < 9000)
             return string.Format(Resources.Strings.Settings_HubcapKeyOkExpiry, stats.DailyUsage, stats.DailyLimit,
                 expiry.ToString("yyyy-MM-dd"));
         return usage;

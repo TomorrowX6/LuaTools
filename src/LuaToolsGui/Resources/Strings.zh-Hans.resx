@@ -685,4 +685,19 @@
   <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>这不是 LuaCloud 密钥。请从 lua.tools/cloud 复制，它以 lc_ 开头。</value></data>
   <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>请先登录 LuaTools，或从 lua.tools/cloud 粘贴你的密钥。</value></data>
   <data name="LuaCloud_Saved" xml:space="preserve"><value>LuaCloud 已设置好。重启 Steam 即可开始同步。</value></data>
+  <data name="Settings_Section_AzusaDb" xml:space="preserve"><value>AZUSADB (DB.000.MOE)</value></data>
+  <data name="Settings_AzusaDbKey" xml:space="preserve"><value>AzusaDB API 密钥</value></data>
+  <data name="Settings_AzusaDbKey_Hint" xml:space="preserve"><value>粘贴你的个人 AzusaDB API 密钥（sk-…），直连 db.000.moe 作为默认 Lua 来源。</value></data>
+  <data name="Settings_AzusaDbKeyPlaceholder" xml:space="preserve"><value>粘贴你的 API 密钥（sk-…）</value></data>
+  <data name="Settings_AzusaDbKeyBad" xml:space="preserve"><value>这看起来不是有效的 AzusaDB 密钥（sk-…）。</value></data>
+  <data name="Settings_AzusaDbKeyError" xml:space="preserve"><value>无法验证密钥 — 它可能无效、已被停用，或无法连接 db.000.moe。</value></data>
+  <data name="Settings_DefaultSource" xml:space="preserve"><value>默认下载源</value></data>
+  <data name="Settings_DefaultSource_Hint" xml:space="preserve"><value>在来源列表中排在最前，并由 FastFetch 优先选用</value></data>
+  <data name="Settings_DefaultSource_Auto" xml:space="preserve"><value>自动（lua.tools）</value></data>
+  <data name="Add_NeedsAzusaDbKey" xml:space="preserve"><value>需要 AzusaDB 密钥</value></data>
+  <data name="Add_NeedsAzusaDbKey_Tip" xml:space="preserve"><value>在设置中填写你的 AzusaDB API 密钥以解锁 db.000.moe</value></data>
+  <data name="AzusaDb_Err_InvalidKey" xml:space="preserve"><value>你的 AzusaDB 密钥无效或已被停用。</value></data>
+  <data name="AzusaDb_Err_LimitReached" xml:space="preserve"><value>已达到每日 AzusaDB 限额。</value></data>
+  <data name="AzusaDb_Err_NoLua" xml:space="preserve"><value>AzusaDB 暂无此应用的 Lua 文件。</value></data>
+  <data name="AzusaDb_Err_DownloadFailed" xml:space="preserve"><value>AzusaDB 下载失败（{0}）。</value></data>
 </root>

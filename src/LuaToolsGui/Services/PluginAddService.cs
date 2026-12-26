@@ -14,6 +14,7 @@ namespace LuaToolsGui.Services;
 /// </summary>
 public class PluginAddService(
     LuaToolsApiClient api,
+    AzusaDbService azusaDb,
     HubcapService hubcap,
     SettingsService settings,
     AuthService auth,
@@ -106,21 +107,50 @@ public class PluginAddService(
             // supplied it (via Start), skip the lua.tools /details call entirely; otherwise fetch it in
             // parallel so it never gates the picker behind its own serial round-trip.
             var nameTask = string.IsNullOrEmpty(state.GameName) ? SafeGetGameNameAsync(appId) : null;
-            string? key = settings.HubcapApiKey;
+            string? azusaKey = settings.AzusaDbApiKey;
+            string? hubcapKey = settings.HubcapApiKey;
+            string defaultSource = settings.DefaultSource;
 
-            // Hubcap/Sadie is the priority source. When a key is set, check ITS availability first, and in
-            // FastFetch, if Hubcap can serve this game, download straight from it and skip the lua.tools
-            // CheckSources call entirely (a lua.tools source would never be picked over Hubcap anyway).
-            bool hubcapAvailable = false;
-            if (!string.IsNullOrEmpty(key))
+            // AzusaDB (db.000.moe) is the primary default source. Check its public availability first, and
+            // in FastFetch when AzusaDB is preferred and has a key + quota, download straight from it and
+            // skip Hubcap / lua.tools CheckSources entirely.
+            var azStatus = await azusaDb.CheckStatusAsync(appId.ToString());
+            bool azusaAvailable = azStatus?.ManifestFileExists == true;
+
+            if (state.FastFetch && azusaAvailable && !string.IsNullOrEmpty(azusaKey)
+                && string.Equals(defaultSource, AzusaDbService.SourceName, StringComparison.OrdinalIgnoreCase))
             {
-                var hs = await hubcap.CheckStatusAsync(key, appId.ToString());
+                var stats = await azusaDb.GetStatsAsync(azusaKey);
+                if (stats?.CanMakeRequests == true)
+                {
+                    var azMeta = SourceMeta.Get(AzusaDbService.SourceName);
+                    var azRow = new SourceRow
+                    {
+                        Name = AzusaDbService.SourceName,
+                        DisplayName = azMeta.DisplayName ?? AzusaDbService.SourceName,
+                        Status = "available",
+                        NeedsKey = true,
+                        Stats = $"{stats.DailyUsage}/{stats.DailyLimit}",
+                    };
+                    if (nameTask is not null) state.GameName = await nameTask;
+                    PublishSources(state, new List<SourceRow> { azRow }, appId);
+                    await DownloadAsync(appId, state, azRow);
+                    return;
+                }
+            }
+
+            // Hubcap fast-path (when Hubcap is preferred, or AzusaDB couldn't serve this game).
+            bool hubcapAvailable = false;
+            if (!string.IsNullOrEmpty(hubcapKey))
+            {
+                var hs = await hubcap.CheckStatusAsync(hubcapKey, appId.ToString());
                 hubcapAvailable = hs?.ManifestFileExists == true;
             }
 
-            if (state.FastFetch && hubcapAvailable)
+            if (state.FastFetch && hubcapAvailable
+                && !string.Equals(defaultSource, "Auto", StringComparison.OrdinalIgnoreCase))
             {
-                var stats = await hubcap.GetStatsAsync(key!);
+                var stats = await hubcap.GetStatsAsync(hubcapKey!);
                 if (stats?.CanMakeRequests == true)
                 {
                     var hubMeta = SourceMeta.Get(HubcapSourceName);
@@ -137,20 +167,19 @@ public class PluginAddService(
                     await DownloadAsync(appId, state, hubRow);
                     return;
                 }
-                // Hubcap is out of daily quota → fall through and let a lua.tools source take over.
             }
 
-            var statuses = await api.CheckSourcesAsync(appId.ToString());
+            Dictionary<string, string> statuses;
+            try { statuses = await api.CheckSourcesAsync(appId.ToString()); }
+            catch { statuses = []; }
 
-            // Synthesize the Hubcap/Sadie row from the availability already checked above (or "unknown"
-            // when no key is set, so it shows locked with the "needs a key" hint).
-            statuses[HubcapSourceName] = string.IsNullOrEmpty(key)
+            statuses[AzusaDbService.SourceName] = azusaAvailable ? "available" : "unavailable";
+            statuses[HubcapSourceName] = string.IsNullOrEmpty(hubcapKey)
                 ? "unknown"
                 : (hubcapAvailable ? "available" : "unavailable");
 
-            // Premium (key-gated) sources first, mirroring the website/app ordering.
             var rows = statuses
-                .OrderByDescending(kv => SourceMeta.Get(kv.Key).RequiresUserKey ? 1 : 0)
+                .OrderByDescending(kv => SourceMeta.GetSortOrder(kv.Key, defaultSource))
                 .Select(kv =>
                 {
                     var meta = SourceMeta.Get(kv.Key);
@@ -163,21 +192,18 @@ public class PluginAddService(
                     };
                 }).ToList();
 
-            // No-key premium rows lock immediately (they show the "needs a key" hint). Keyed rows get their
-            // real lock state from the Hubcap stats call in FillBadgesAsync.
-            var keyRows = rows.Where(r => r.NeedsKey).ToList();
-            if (keyRows.Count > 0 && string.IsNullOrEmpty(key))
-                foreach (var r in keyRows) r.Locked = true;
+            var azusaRows = rows.Where(r => SourceMeta.IsAzusaDb(r.Name)).ToList();
+            var hubcapRows = rows.Where(r => r.NeedsKey && !SourceMeta.IsAzusaDb(r.Name)).ToList();
+            if (string.IsNullOrEmpty(azusaKey))
+                foreach (var r in azusaRows) r.Locked = true;
+            if (string.IsNullOrEmpty(hubcapKey))
+                foreach (var r in hubcapRows) r.Locked = true;
 
-            if (nameTask is not null) state.GameName = await nameTask; // ready before any Pick builds its status
+            if (nameTask is not null) state.GameName = await nameTask;
 
             if (state.FastFetch)
             {
-                // Reached only when Hubcap couldn't serve it (no key / not on Hubcap / out of quota). No
-                // picker, so resolve just the Hubcap lock that CanDownload needs (skip the cosmetic X/25
-                // badges), then pick the best remaining source.
-                if (keyRows.Count > 0 && !string.IsNullOrEmpty(key))
-                    await FillHubcapBadgeAsync(keyRows, key);
+                await FillKeyBadgesAsync(azusaRows, azusaKey, hubcapRows, hubcapKey);
                 PublishSources(state, rows, appId);
 
                 var best = rows.FirstOrDefault(r => r.CanDownload);
@@ -186,11 +212,8 @@ public class PluginAddService(
                 return;
             }
 
-            // FastFetch off: publish the picker as soon as availability is known, then lazy-fill the usage
-            // badges. The plugin polls state (~350ms), so the "12/25" / "X/Unlimited" counters and the real
-            // Hubcap lock pop in on the next tick instead of blocking the whole list.
             PublishSources(state, rows, appId);
-            await FillBadgesAsync(rows, keyRows, key);
+            await FillBadgesAsync(rows, azusaRows, azusaKey, hubcapRows, hubcapKey);
         }
         catch (Exception ex)
         {
@@ -213,25 +236,35 @@ public class PluginAddService(
         try { return (await api.GetDetailsAsync(appId.ToString()))?.Name; } catch { return null; }
     }
 
-    /// <summary>Fill the usage-counter badges on the (already-published) rows, best-effort and
-    /// concurrently: the Hubcap "12/25" badge + real lock state, and the standard "X/25" badge. A failure
-    /// leaves the affected rows without a badge. The picker stays fully usable. Row fields are mutated in
-    /// place; the status poll re-serializes them, so the badges appear on the next tick.</summary>
-    private async Task FillBadgesAsync(List<SourceRow> rows, List<SourceRow> keyRows, string? key)
+    private async Task FillBadgesAsync(
+        List<SourceRow> rows,
+        List<SourceRow> azusaRows, string? azusaKey,
+        List<SourceRow> hubcapRows, string? hubcapKey)
     {
-        var hubcapTask = keyRows.Count > 0 && !string.IsNullOrEmpty(key)
-            ? FillHubcapBadgeAsync(keyRows, key!)
-            : Task.CompletedTask;
+        var keyTask = FillKeyBadgesAsync(azusaRows, azusaKey, hubcapRows, hubcapKey);
         var standardTask = !auth.IsGuest ? FillStandardBadgeAsync(rows) : Task.CompletedTask;
-        await Task.WhenAll(hubcapTask, standardTask);
+        await Task.WhenAll(keyTask, standardTask);
     }
 
-    /// <summary>Hubcap "12/25" usage badge + lock state on the key-gated rows.</summary>
-    private async Task FillHubcapBadgeAsync(List<SourceRow> keyRows, string key)
+    private async Task FillKeyBadgesAsync(
+        List<SourceRow> azusaRows, string? azusaKey,
+        List<SourceRow> hubcapRows, string? hubcapKey)
+    {
+        var azTask = azusaRows.Count > 0 && !string.IsNullOrEmpty(azusaKey)
+            ? FillSingleKeyBadgeAsync(azusaRows, () => azusaDb.GetStatsAsync(azusaKey))
+            : Task.CompletedTask;
+        var hcTask = hubcapRows.Count > 0 && !string.IsNullOrEmpty(hubcapKey)
+            ? FillSingleKeyBadgeAsync(hubcapRows, () => hubcap.GetStatsAsync(hubcapKey))
+            : Task.CompletedTask;
+        await Task.WhenAll(azTask, hcTask);
+    }
+
+    private static async Task FillSingleKeyBadgeAsync(
+        List<SourceRow> keyRows, Func<Task<HubcapStats?>> fetchStats)
     {
         try
         {
-            var stats = await hubcap.GetStatsAsync(key);
+            var stats = await fetchStats();
             foreach (var r in keyRows)
             {
                 r.Locked = stats?.CanMakeRequests != true;

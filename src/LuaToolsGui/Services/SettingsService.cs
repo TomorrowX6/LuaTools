@@ -37,6 +37,13 @@ public class AppSettings
     // UI language as a BCP-47 tag ("en", "zh-Hans"). Null = follow the Windows display language.
     public string? Language { get; set; }
 
+    // The user's own AzusaDB (db.000.moe) API key ("sk-…"). Null = not configured.
+    public string? AzusaDbApiKey { get; set; }
+
+    // Preferred default source ("AzusaDB" [default] | "Sadie (Morrenus)" | "Auto").
+    // Null = never set → "AzusaDB".
+    public string? DefaultSource { get; set; }
+
     // The user's own Hubcap (hubcapmanifest.com) API key ("smm_…"). Null = not configured; key-gated
     // sources stay locked until set. Stored locally. The app calls Hubcap directly with it.
     public string? HubcapApiKey { get; set; }
@@ -128,6 +135,28 @@ public class SettingsService
     {
         get => _settings.Language;
         set { _settings.Language = string.IsNullOrWhiteSpace(value) ? null : value; Save(); }
+    }
+
+    /// <summary>The user's AzusaDB API key ("sk-…"), or null if not configured.</summary>
+    public string? AzusaDbApiKey
+    {
+        get => _settings.AzusaDbApiKey;
+        set { _settings.AzusaDbApiKey = string.IsNullOrWhiteSpace(value) ? null : value; Save(); }
+    }
+
+    /// <summary>Preferred default download source ("AzusaDB" | "Sadie (Morrenus)" | "Auto"). Defaults to AzusaDB.</summary>
+    public string DefaultSource
+    {
+        get => _settings.DefaultSource is "AzusaDB" or "Sadie (Morrenus)" or "Auto"
+            ? _settings.DefaultSource
+            : AzusaDbService.SourceName;
+        set
+        {
+            _settings.DefaultSource = string.IsNullOrWhiteSpace(value) || value == AzusaDbService.SourceName
+                ? null
+                : value;
+            Save();
+        }
     }
 
     /// <summary>The user's Hubcap API key ("smm_…"), or null if not configured.</summary>
@@ -229,6 +258,8 @@ public class SettingsService
             && _settings.BuildsPageSize is null
             && _settings.DnsMode is null
             && _settings.Language is null
+            && _settings.AzusaDbApiKey is null
+            && _settings.DefaultSource is null
             && _settings.HubcapApiKey is null
             && _settings.StartWithWindows is null
             && _settings.MinimizeToTray is null
