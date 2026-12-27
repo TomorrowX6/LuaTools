@@ -138,7 +138,7 @@ public partial class FixesViewModel : PagedListViewModel<FixGameCardVm>
     }
 
     /// <summary>Set by App so a guest hitting a download is sent through the Discord sign-in flow.</summary>
-    public Func<Task>? RequestSignIn { get; set; }
+    public Func<string?, Task>? RequestSignIn { get; set; }
 
     // The master list; the displayed page slice lives in the base's Items collection.
     private List<FixGameCardVm> _allGames = [];
@@ -511,9 +511,9 @@ public partial class FixesViewModel : PagedListViewModel<FixGameCardVm>
 
     private async Task<bool> PromptSignInIfGuestAsync(string message)
     {
-        if (!auth.IsGuest) return false;
+        if (auth.IsLuaToolsSignedIn) return false;
         toast.Show(Resources.Strings.Fixes_SignInRequired, message);
-        if (RequestSignIn is not null) await RequestSignIn();
+        if (RequestSignIn is not null) await RequestSignIn(message);
         return true;
     }
 }

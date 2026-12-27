@@ -20,10 +20,12 @@ public partial class SettingsViewModel : ObservableObject
 {
     private readonly SettingsService _settings;
     private readonly AuthService _auth;
+    private readonly LuaToolsApiClient _api;
     private readonly SteamService _steam;
     private readonly HubcapService _hubcap;
     private readonly UpdateService _updates;
 
+    // ── AzusaDB (db.000.moe GitHub OAuth) account ───────────────────
     [ObservableProperty] private string? _displayName;
     [ObservableProperty] private string? _email;
     [ObservableProperty] private string? _avatarUrl;
@@ -46,7 +48,7 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void DismissLoginRequired() => LoginRequiredMessage = null;
 
-    // ── Account quota stats (GitHub OAuth via db.000.moe) ──────────
+    // ── AzusaDB account quota stats ─────────────────────────────────
     [ObservableProperty] private bool _isRefreshingQuota;
 
     [ObservableProperty]
@@ -64,6 +66,56 @@ public partial class SettingsViewModel : ObservableObject
 
     public bool AccountStatsPending => IsRealUser && AccountStats is null;
     public string AccountStatsText => AccountStatsDisplay ?? Resources.Strings.Common_Loading;
+
+    // ── lua.tools (Discord OAuth / /login bot code) account ─────────
+    [ObservableProperty] private string? _luaToolsDisplayName;
+    [ObservableProperty] private string? _luaToolsEmail;
+    [ObservableProperty] private string? _luaToolsAvatarUrl;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLuaToolsSignedIn))]
+    [NotifyPropertyChangedFor(nameof(LuaToolsUsagePending))]
+    [NotifyPropertyChangedFor(nameof(LuaToolsUsageText))]
+    private bool _isLuaToolsGuest = true;
+
+    public bool IsLuaToolsSignedIn => !IsLuaToolsGuest;
+
+    [ObservableProperty] private bool _isSigningInLuaTools;
+    [ObservableProperty] private string? _luaToolsSignInError;
+
+    [ObservableProperty] private string _codeInput = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanRedeemCode))]
+    private bool _isRedeemingCode;
+
+    [ObservableProperty] private string? _codeError;
+    public bool CanRedeemCode => !IsRedeemingCode;
+
+    [ObservableProperty] private bool _isRefreshingLuaToolsUsage;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LuaToolsUsageText))]
+    [NotifyPropertyChangedFor(nameof(LuaToolsUsagePending))]
+    [NotifyPropertyChangedFor(nameof(LuaToolsUsagePercent))]
+    private StandardUsage? _luaToolsUsage;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LuaToolsUsageText))]
+    [NotifyPropertyChangedFor(nameof(LuaToolsUsagePercent))]
+    private bool _isLuaToolsSupporter;
+
+    public double LuaToolsUsagePercent =>
+        IsLuaToolsSupporter ? 0
+        : LuaToolsUsage is { Limit: > 0 } ? Math.Min(1.0, (double)LuaToolsUsage.Used / LuaToolsUsage.Limit)
+        : 0;
+
+    public bool LuaToolsUsagePending => IsLuaToolsSignedIn && LuaToolsUsage is null;
+
+    public string LuaToolsUsageText =>
+        LuaToolsUsage is null ? Resources.Strings.Common_Loading
+        : IsLuaToolsSupporter ? $"{LuaToolsUsage.Used} / {Resources.Strings.Add_Unlimited}"
+        : string.Format(Resources.Strings.Settings_HubcapKeyOk, LuaToolsUsage.Used, LuaToolsUsage.Limit);
 
     // ── Hubcap API key ──────────────────────────────────────────────
     [ObservableProperty] private string _hubcapKeyInput = "";
@@ -250,10 +302,12 @@ public partial class SettingsViewModel : ObservableObject
 
     private bool CanCheckForUpdates() => !IsCheckingForUpdates;
 
-    public SettingsViewModel(SettingsService settings, AuthService auth, SteamService steam, HubcapService hubcap, UpdateService updates)
+    public SettingsViewModel(SettingsService settings, AuthService auth, LuaToolsApiClient api,
+        SteamService steam, HubcapService hubcap, UpdateService updates)
     {
         _settings = settings;
         _auth = auth;
+        _api = api;
         _steam = steam;
         _hubcap = hubcap;
         _updates = updates;
@@ -286,16 +340,36 @@ public partial class SettingsViewModel : ObservableObject
 
     public void RefreshAccount()
     {
-        IsGuest = _auth.IsGuest;
+        bool wasAzusaGuest = IsGuest;
+        bool wasLtGuest = IsLuaToolsGuest;
+
+        IsGuest = _auth.IsAzusaGuest;
         DisplayName = _auth.DisplayName;
         Email = _auth.Email;
         AvatarUrl = _auth.AvatarUrl;
         AccountStats = _auth.CurrentStats;
-        if (!IsGuest)
+        if (!IsGuest) SignInError = null;
+
+        IsLuaToolsGuest = _auth.IsLuaToolsGuest;
+        LuaToolsDisplayName = _auth.LuaToolsDisplayName;
+        LuaToolsEmail = _auth.LuaToolsEmail;
+        LuaToolsAvatarUrl = _auth.LuaToolsAvatarUrl;
+        if (!IsLuaToolsGuest)
         {
-            LoginRequiredMessage = null;
-            SignInError = null;
+            LuaToolsSignInError = null;
+            CodeError = null;
         }
+        else
+        {
+            LuaToolsUsage = null;
+            IsLuaToolsSupporter = false;
+        }
+
+        if ((wasAzusaGuest && !IsGuest) || (wasLtGuest && !IsLuaToolsGuest))
+            LoginRequiredMessage = null;
+
+        if (wasLtGuest && !IsLuaToolsGuest)
+            _ = RefreshLuaToolsUsageAsync();
     }
 
     [RelayCommand]
@@ -322,7 +396,7 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private async Task RefreshQuotaAsync()
     {
-        if (_auth.IsGuest) return;
+        if (_auth.IsAzusaGuest) return;
         IsRefreshingQuota = true;
         try
         {
@@ -333,6 +407,81 @@ public partial class SettingsViewModel : ObservableObject
             IsRefreshingQuota = false;
         }
     }
+
+    [RelayCommand]
+    private void SignOut() => _auth.SignOut();
+
+    // ── lua.tools Discord OAuth + /login bot code commands ──────────
+
+    [RelayCommand]
+    private async Task SignInLuaToolsAsync()
+    {
+        if (IsSigningInLuaTools) return;
+        IsSigningInLuaTools = true;
+        LuaToolsSignInError = null;
+        try
+        {
+            await _auth.SignInLuaToolsAsync();
+        }
+        catch (Exception ex)
+        {
+            LuaToolsSignInError = ex.Message;
+        }
+        finally
+        {
+            IsSigningInLuaTools = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task SignInWithCodeAsync()
+    {
+        string code = CodeInput.Trim();
+        if (code.Length != 6) return;
+
+        IsRedeemingCode = true;
+        CodeError = null;
+        try
+        {
+            await _auth.SignInLuaToolsWithCodeAsync(code);
+            CodeInput = "";
+        }
+        catch (Exception ex)
+        {
+            CodeError = ex.Message;
+        }
+        finally
+        {
+            IsRedeemingCode = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task RefreshLuaToolsUsageAsync()
+    {
+        if (_auth.IsLuaToolsGuest) return;
+        IsRefreshingLuaToolsUsage = true;
+        try
+        {
+            var usageTask = _api.GetStandardUsageAsync();
+            var supporterTask = _api.GetSupporterStatusAsync();
+            await Task.WhenAll(usageTask, supporterTask);
+            LuaToolsUsage = usageTask.Result;
+            IsLuaToolsSupporter = supporterTask.Result?.IsSupporter == true;
+        }
+        catch
+        {
+            LuaToolsUsage = null;
+            IsLuaToolsSupporter = false;
+        }
+        finally
+        {
+            IsRefreshingLuaToolsUsage = false;
+        }
+    }
+
+    [RelayCommand]
+    private void SignOutLuaTools() => _auth.SignOutLuaTools();
 
     [RelayCommand]
     private void OverrideSteamFolder()
@@ -372,13 +521,12 @@ public partial class SettingsViewModel : ObservableObject
     private void OpenHubcap() =>
         Process.Start(new ProcessStartInfo(AppConfig.HubcapBaseUrl) { UseShellExecute = true });
 
-    [RelayCommand]
-    private void SignOut() => _auth.SignOut();
-
     public void OnViewLoaded()
     {
         if (IsRealUser)
             RefreshQuotaCommand.Execute(null);
+        if (IsLuaToolsSignedIn)
+            RefreshLuaToolsUsageCommand.Execute(null);
         if (HubcapIsKeyConfigured)
             RefreshHubcapStatsCommand.Execute(null);
         FastFetch = _settings.FastFetch;

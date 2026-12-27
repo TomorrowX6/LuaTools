@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>ออกจากระบบ</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>กำลังเรียกดูแบบผู้เยี่ยมชม</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>เข้าสู่ระบบเพื่อดาวน์โหลด manifest และการปลดล็อก DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>เข้าสู่ระบบด้วย GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>เข้าสู่ระบบด้วย Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>มีรหัสไหม? เรียกใช้ /login ใน Discord แล้วป้อนที่นี่</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>แลกรับ</value></data>
@@ -332,7 +332,7 @@
   <data name="Fixes_Count" xml:space="preserve"><value>{0} การแก้ไข</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>ไม่สามารถโหลดการแก้ไขได้ — ตรวจสอบการเชื่อมต่อของคุณ</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>ยังไม่มีการแก้ไขที่พร้อมใช้งาน</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>เข้าสู่ระบบด้วย GitHub เพื่อดาวน์โหลดการแก้ไข</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>เข้าสู่ระบบด้วย Discord เพื่อดาวน์โหลดการแก้ไข</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>ต้องเข้าสู่ระบบ</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>การดาวน์โหลดล้มเหลว</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>มีบางอย่างผิดพลาด — ลองอีกครั้ง</value></data>
@@ -374,8 +374,8 @@
   <data name="Add_Generating" xml:space="preserve"><value>กำลังสร้าง…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>วาง .lua ลงใน steam\config\stplug-in — ตรวจสอบให้แน่ใจว่าได้เพิ่มเกมหลักด้วย นับรวมในขีดจำกัดรายวันของคุณ (25/วัน)</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>มีไฟล์อยู่แล้วใช่ไหม?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>เข้าสู่ระบบด้วย GitHub เพื่อดูการปลดล็อก DLC</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>เข้าสู่ระบบด้วย GitHub เพื่อดาวน์โหลด</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>เข้าสู่ระบบด้วย Discord เพื่อดูการปลดล็อก DLC</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>เข้าสู่ระบบด้วย Discord เพื่อดาวน์โหลด</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>ไม่สามารถระบุเกมหลักของ DLC นี้ได้</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>มีบางอย่างผิดพลาด — ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>การดาวน์โหลดล้มเหลว — ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</value></data>

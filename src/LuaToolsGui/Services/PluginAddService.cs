@@ -68,7 +68,7 @@ public class PluginAddService(
             GameName = string.IsNullOrWhiteSpace(gameName) ? null : gameName.Trim(),
         };
         _states[appId] = state;
-        PluginLog.Log($"PluginAdd.Start appid={appId} fastFetch={state.FastFetch} guest={auth.IsGuest}");
+        PluginLog.Log($"PluginAdd.Start appid={appId} fastFetch={state.FastFetch} azusa={auth.IsAzusaSignedIn} luatools={auth.IsLuaToolsSignedIn}");
         _ = Task.Run(() => CheckAsync(appId, state));
     }
 
@@ -192,6 +192,8 @@ public class PluginAddService(
                 foreach (var r in azusaRows) r.Locked = true;
             if (string.IsNullOrEmpty(hubcapKey))
                 foreach (var r in hubcapRows) r.Locked = true;
+            if (!auth.IsLuaToolsSignedIn)
+                foreach (var r in rows.Where(r => !r.NeedsKey)) r.Locked = true;
 
             if (nameTask is not null) state.GameName = await nameTask;
 
@@ -236,7 +238,7 @@ public class PluginAddService(
         List<SourceRow> hubcapRows, string? hubcapKey)
     {
         var keyTask = FillKeyBadgesAsync(azusaRows, azusaKey, hubcapRows, hubcapKey);
-        var standardTask = !auth.IsGuest ? FillStandardBadgeAsync(rows) : Task.CompletedTask;
+        var standardTask = auth.IsLuaToolsSignedIn ? FillStandardBadgeAsync(rows) : Task.CompletedTask;
         await Task.WhenAll(keyTask, standardTask);
     }
 

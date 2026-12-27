@@ -117,7 +117,7 @@ public partial class ModeViewModel : ObservableObject
     [RelayCommand]
     private async Task FetchLuaCloudKey()
     {
-        if (!_auth.IsSignedIn)
+        if (!_auth.IsLuaToolsSignedIn)
         {
             SetLuaCloudStatus(Resources.Strings.LuaCloud_SignInFirst, error: true);
             return;

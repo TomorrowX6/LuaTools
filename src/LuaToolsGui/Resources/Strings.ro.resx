@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Deconectează-te</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Navigare ca invitat</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Conectează-te pentru a descărca manifeste și deblocări DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Conectează-te cu GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Conectează-te cu Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Ai un cod? Rulează /login pe Discord și introdu-l aici.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Revendică</value></data>
@@ -332,7 +332,7 @@ Aceasta șterge fișierele .lua din Steam\config\stplug-in.</value></data>
   <data name="Fixes_Count" xml:space="preserve"><value>{0} remedieri</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Nu s-au putut încărca remedierile — verifică-ți conexiunea.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Nicio remediere disponibilă încă.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Conectează-te cu GitHub pentru a descărca remedieri.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Conectează-te cu Discord pentru a descărca remedieri.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Conectare necesară</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Descărcare eșuată</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Ceva nu a mers bine — încearcă din nou.</value></data>
@@ -374,8 +374,8 @@ Aceasta șterge fișierele .lua din Steam\config\stplug-in.</value></data>
   <data name="Add_Generating" xml:space="preserve"><value>Se generează…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Pune fișierul .lua în steam\config\stplug-in — asigură-te că este adăugat și jocul de bază. Se ia în calcul pentru limita ta zilnică (25/zi).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Ai deja fișierele?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Conectează-te cu GitHub pentru a vedea deblocările DLC.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Conectează-te cu GitHub pentru a descărca.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Conectează-te cu Discord pentru a vedea deblocările DLC.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Conectează-te cu Discord pentru a descărca.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Nu s-a putut determina jocul de bază pentru acest DLC</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Ceva nu a mers bine — verifică-ți conexiunea și încearcă din nou.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Descărcare eșuată — verifică-ți conexiunea și încearcă din nou.</value></data>

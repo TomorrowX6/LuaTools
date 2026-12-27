@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Keluar</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Menjelajah sebagai tamu</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Masuk untuk mengunduh manifest dan pembukaan kunci DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Masuk dengan GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Masuk dengan Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Punya kode? Jalankan /login di Discord dan masukkan di sini.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Tukarkan</value></data>
@@ -332,7 +332,7 @@ Ini menghapus berkas .lua dari Steam\config\stplug-in.</value></data>
   <data name="Fixes_Count" xml:space="preserve"><value>{0} perbaikan</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Tidak dapat memuat perbaikan — periksa koneksi Anda.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Belum ada perbaikan yang tersedia.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Masuk dengan GitHub untuk mengunduh perbaikan.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Masuk dengan Discord untuk mengunduh perbaikan.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Perlu masuk</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Unduhan gagal</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Terjadi kesalahan — coba lagi.</value></data>
@@ -374,8 +374,8 @@ Ini menghapus berkas .lua dari Steam\config\stplug-in.</value></data>
   <data name="Add_Generating" xml:space="preserve"><value>Membuat…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Letakkan .lua ke steam\config\stplug-in — pastikan gim dasar juga ditambahkan. Dihitung ke batas harian Anda (25/hari).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Sudah punya file-nya?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Masuk dengan GitHub untuk melihat pembukaan kunci DLC.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Masuk dengan GitHub untuk mengunduh.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Masuk dengan Discord untuk melihat pembukaan kunci DLC.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Masuk dengan Discord untuk mengunduh.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Tidak dapat menentukan gim dasar untuk DLC ini</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Terjadi kesalahan — periksa koneksi Anda dan coba lagi.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Unduhan gagal — periksa koneksi Anda dan coba lagi.</value></data>

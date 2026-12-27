@@ -104,9 +104,7 @@ public class LuaToolsApiClient(AuthService auth, SteamAppInfoCache appInfo, Cove
     {
         try
         {
-            string token = await auth.GetValidAccessTokenAsync();
-            // Never transmit the user's personal db.000.moe sk-… API key to third-party Supabase/lua.tools hosts.
-            if (AzusaDbService.IsValidKeyFormat(token)) return null;
+            string token = await auth.GetLuaToolsAccessTokenAsync();
 
             // Count today's rows without fetching them: HEAD + Prefer: count=exact → Content-Range header.
             var todayUtc = DateTime.UtcNow.Date.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
@@ -251,11 +249,8 @@ public class LuaToolsApiClient(AuthService auth, SteamAppInfoCache appInfo, Cove
         HttpMethod method, string url, CancellationToken ct,
         HttpCompletionOption completion = HttpCompletionOption.ResponseContentRead, HttpContent? content = null)
     {
-        // All callers of SendAsync are login-gated endpoints; the caller ensures the user is signed in.
-        string token = await auth.GetValidAccessTokenAsync();
-        // Never leak the user's personal db.000.moe sk-… API key to lua.tools endpoints.
-        if (AzusaDbService.IsValidKeyFormat(token))
-            throw new ApiException(Resources.Strings.Api_Err_SessionExpired, HttpStatusCode.Unauthorized);
+        // All callers of SendAsync are lua.tools login-gated endpoints; strictly use the Supabase JWT.
+        string token = await auth.GetLuaToolsAccessTokenAsync();
 
         var req = new HttpRequestMessage(method, url) { Content = content };
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);

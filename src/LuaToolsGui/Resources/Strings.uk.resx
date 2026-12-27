@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Вийти</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Перегляд як гість</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Увійдіть, щоб завантажувати маніфести та розблокування DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Увійти через GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Увійти через Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Маєте код? Виконайте /login у Discord і введіть його тут.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Активувати</value></data>
@@ -332,7 +332,7 @@
   <data name="Fixes_Count" xml:space="preserve"><value>Фіксів: {0}</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Не вдалося завантажити фікси — перевірте з'єднання.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Фіксів поки немає.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Увійдіть через GitHub, щоб завантажувати фікси.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Увійдіть через Discord, щоб завантажувати фікси.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Потрібен вхід</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Помилка завантаження</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Щось пішло не так — спробуйте ще раз.</value></data>
@@ -374,8 +374,8 @@
   <data name="Add_Generating" xml:space="preserve"><value>Генерування…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Помістіть .lua у steam\config\stplug-in — переконайтеся, що базову гру також додано. Зараховується до вашого денного ліміту (25/день).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Уже маєте файли?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Увійдіть через GitHub, щоб переглянути розблокування DLC.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Увійдіть через GitHub, щоб завантажити.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Увійдіть через Discord, щоб переглянути розблокування DLC.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Увійдіть через Discord, щоб завантажити.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Не вдалося визначити базову гру для цього DLC</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Щось пішло не так — перевірте з'єднання і спробуйте ще раз.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Помилка завантаження — перевірте з'єднання і спробуйте ще раз.</value></data>

@@ -83,7 +83,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>تتصفح كضيف</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>سجّل الدخول لتنزيل الملفات وفتح محتوى DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>تسجيل الدخول عبر GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>تسجيل الدخول عبر Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>لديك رمز؟ شغّل /login في ديسكورد وأدخله هنا.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>استبدال</value></data>
@@ -353,7 +353,7 @@
   <data name="Fixes_Count" xml:space="preserve"><value>{0} إصلاح</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>تعذّر تحميل الإصلاحات — تحقق من اتصالك.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>لا تتوفر إصلاحات بعد.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>سجّل الدخول عبر GitHub لتنزيل الإصلاحات.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>سجّل الدخول عبر Discord لتنزيل الإصلاحات.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>تسجيل الدخول مطلوب</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>فشل التنزيل</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>حدث خطأ ما — حاول مجددًا.</value></data>
@@ -398,8 +398,8 @@
   <data name="Add_DlcHint" xml:space="preserve"><value>ضع ملف ‎.lua في steam\config\stplug-in — تأكّد من إضافة اللعبة الأساسية أيضًا. يُحتسب ضمن حدّك اليومي (25/يوم).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>تمتلك الملفات بالفعل؟</value></data>
   <!-- Add / Download C# strings -->
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>سجّل الدخول عبر GitHub لعرض فتوحات DLC.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>سجّل الدخول عبر GitHub للتنزيل.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>سجّل الدخول عبر Discord لعرض فتوحات DLC.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>سجّل الدخول عبر Discord للتنزيل.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>تعذّر تحديد اللعبة الأساسية لمحتوى DLC هذا</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>حدث خطأ ما — تحقق من اتصالك وحاول مجددًا.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>فشل التنزيل — تحقق من اتصالك وحاول مجددًا.</value></data>

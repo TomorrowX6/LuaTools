@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Изход</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Разглеждане като гост</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Влезте, за да изтегляте манифести и отключвания на DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Вход с GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Вход с Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Имате код? Изпълнете /login в Discord и го въведете тук.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Активиране</value></data>
@@ -332,7 +332,7 @@
   <data name="Fixes_Count" xml:space="preserve"><value>{0} корекции</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Корекциите не можаха да се заредят — проверете връзката си.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Все още няма налични корекции.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Влезте с GitHub, за да изтегляте корекции.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Влезте с Discord, за да изтегляте корекции.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Изисква се вход</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Изтеглянето е неуспешно</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Нещо се обърка — опитайте отново.</value></data>
@@ -374,8 +374,8 @@
   <data name="Add_Generating" xml:space="preserve"><value>Генериране…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Поставете .lua в steam\config\stplug-in — уверете се, че основната игра също е добавена. Брои се към дневния ви лимит (25/ден).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Вече имате файловете?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Влезте с GitHub, за да видите отключванията на DLC.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Влезте с GitHub, за да изтеглите.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Влезте с Discord, за да видите отключванията на DLC.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Влезте с Discord, за да изтеглите.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Не може да се определи основната игра за това DLC</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Нещо се обърка — проверете връзката си и опитайте отново.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Изтеглянето е неуспешно — проверете връзката си и опитайте отново.</value></data>

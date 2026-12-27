@@ -102,8 +102,8 @@ public partial class DownloadViewModel : ObservableObject
     // Per-confirm steamcmd lookup: depot/DLC id → its real depot info (name/size/os/lang).
     private IReadOnlyDictionary<long, ContentDepot> _depotsById = new Dictionary<long, ContentDepot>();
 
-    /// <summary>Set by App so a guest hitting "Download" can be sent through the Discord sign-in flow.</summary>
-    public Func<Task>? RequestSignIn { get; set; }
+    /// <summary>Set by App so an unauthenticated user hitting "Download" is routed to Settings with the matching sign-in hint.</summary>
+    public Func<string?, Task>? RequestSignIn { get; set; }
 
     /// <summary>Set by App: navigate to Manage and open this appid's detail (the install banner's "Reveal").</summary>
     public Action<long>? NavigateToGame { get; set; }
@@ -367,14 +367,31 @@ public partial class DownloadViewModel : ObservableObject
         _ = FetchDetailsDebouncedAsync(appId.ToString());
     }
 
-    /// <summary>Guests can browse but must sign in for gated actions. Returns true if a sign-in was triggered.</summary>
-    private async Task<bool> PromptSignInIfGuestAsync(string message)
+    /// <summary>Prompt GitHub (AzusaDB) sign-in when not signed in to db.000.moe.</summary>
+    private async Task<bool> PromptAzusaSignInIfNeededAsync(string message)
     {
-        if (!_auth.IsGuest) return false;
+        if (_auth.IsAzusaSignedIn) return false;
         Error = message;
         _toast.Show(Resources.Strings.Fixes_SignInRequired, message);
-        if (RequestSignIn is not null) await RequestSignIn();
+        if (RequestSignIn is not null) await RequestSignIn(message);
         return true;
+    }
+
+    /// <summary>Prompt Discord (lua.tools) sign-in when not signed in to lua.tools.</summary>
+    private async Task<bool> PromptLuaToolsSignInIfNeededAsync(string message)
+    {
+        if (_auth.IsLuaToolsSignedIn) return false;
+        Error = message;
+        _toast.Show(Resources.Strings.Fixes_SignInRequired, message);
+        if (RequestSignIn is not null) await RequestSignIn(message);
+        return true;
+    }
+
+    private bool CanDownloadWithoutSignIn(SourceRowViewModel source)
+    {
+        if (SourceMeta.IsAzusaDb(source.Name)) return _auth.IsAzusaSignedIn;
+        if (source.NeedsKey) return !string.IsNullOrEmpty(_settings.HubcapApiKey);
+        return _auth.IsLuaToolsSignedIn;
     }
 
     // ── Search ──────────────────────────────────────────────────────
@@ -520,8 +537,8 @@ public partial class DownloadViewModel : ObservableObject
     private async Task FetchAsync()
     {
         if (Details is null) return;
-        // DLC info is login-only; manifest source checking is public (guests allowed).
-        if (Details.IsDlc && await PromptSignInIfGuestAsync(Resources.Strings.Add_SignIn_Dlc)) return;
+        // DLC info is lua.tools login-only; manifest source checking is public (guests allowed).
+        if (Details.IsDlc && await PromptLuaToolsSignInIfNeededAsync(Resources.Strings.Add_SignIn_Dlc)) return;
         ResetResults();
         IsChecking = true;
         try
@@ -561,7 +578,8 @@ public partial class DownloadViewModel : ObservableObject
 
                 if (FastFetch)
                 {
-                    var best = Sources.FirstOrDefault(s => s.CanDownload);
+                    var best = Sources.FirstOrDefault(s => s.CanDownload && CanDownloadWithoutSignIn(s))
+                        ?? Sources.FirstOrDefault(s => s.CanDownload);
                     if (best is null)
                     {
                         Error = Resources.Strings.Add_FastFetch_NoSource;
@@ -671,7 +689,7 @@ public partial class DownloadViewModel : ObservableObject
     {
         var standardRows = Sources.Where(s => !s.NeedsKey).ToList();
         if (standardRows.Count == 0) return;
-        if (_auth.IsGuest) return;
+        if (!_auth.IsLuaToolsSignedIn) return;
 
         var usageTask = _api.GetStandardUsageAsync();
         var supporterTask = _api.GetSupporterStatusAsync();
@@ -706,11 +724,16 @@ public partial class DownloadViewModel : ObservableObject
     {
         if (Details is null) return null;
 
-        // Hubcap downloads use the user's OWN Hubcap key and never need a db.000.moe session.
-        bool directHubcapWithKey = !SourceMeta.IsAzusaDb(source.Name)
-            && source.NeedsKey
-            && !string.IsNullOrEmpty(_settings.HubcapApiKey);
-        if (!directHubcapWithKey && await PromptSignInIfGuestAsync(Resources.Strings.Add_SignIn_Download)) return null;
+        if (SourceMeta.IsAzusaDb(source.Name))
+        {
+            if (await PromptAzusaSignInIfNeededAsync(Resources.Strings.Add_NeedsAzusaDbKey_Tip)) return null;
+        }
+        else if (!source.NeedsKey)
+        {
+            // Standard lua.tools sources (Ryuu / TwentyTwo Cloud / Sushi / Skyflare) use the lua.tools Discord session.
+            if (await PromptLuaToolsSignInIfNeededAsync(Resources.Strings.Add_SignIn_Download)) return null;
+        }
+        // Hubcap sources use the user's own Hubcap API key and need neither GitHub nor Discord login.
 
         Error = null;
         LastDownload = null;
@@ -740,7 +763,7 @@ public partial class DownloadViewModel : ObservableObject
     private async Task GenerateDlcAsync()
     {
         if (Details?.BaseAppId is null) return;
-        if (await PromptSignInIfGuestAsync(Resources.Strings.Add_SignIn_Download)) return;
+        if (await PromptLuaToolsSignInIfNeededAsync(Resources.Strings.Add_SignIn_Download)) return;
 
         Error = null;
         LastDownload = null;

@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Выйти</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Просмотр как гость</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Войдите, чтобы скачивать манифесты и разблокировки DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Войти через GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Войти через Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Есть код? Выполните /login в Discord и введите его здесь.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Активировать</value></data>
@@ -332,7 +332,7 @@
   <data name="Fixes_Count" xml:space="preserve"><value>Фиксов: {0}</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Не удалось загрузить фиксы — проверьте подключение.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Фиксов пока нет.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Войдите через GitHub, чтобы скачивать фиксы.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Войдите через Discord, чтобы скачивать фиксы.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Требуется вход</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Ошибка загрузки</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Что-то пошло не так — попробуйте снова.</value></data>
@@ -374,8 +374,8 @@
   <data name="Add_Generating" xml:space="preserve"><value>Генерация…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Поместите .lua в steam\config\stplug-in — убедитесь, что базовая игра тоже добавлена. Учитывается в вашем дневном лимите (25/день).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Уже есть файлы?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Войдите через GitHub, чтобы просмотреть разблокировки DLC.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Войдите через GitHub, чтобы скачать.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Войдите через Discord, чтобы просмотреть разблокировки DLC.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Войдите через Discord, чтобы скачать.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Не удалось определить базовую игру для этого DLC</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Что-то пошло не так — проверьте подключение и попробуйте снова.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Ошибка загрузки — проверьте подключение и попробуйте снова.</value></data>

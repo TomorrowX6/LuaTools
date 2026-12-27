@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>登出</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>以訪客身分瀏覽</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>登入以下載資訊清單與 DLC 解鎖</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>使用 GitHub 登入</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>使用 Discord 登入</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>有代碼嗎？在 Discord 中執行 /login 並在此輸入。</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>兌換</value></data>
@@ -332,7 +332,7 @@
   <data name="Fixes_Count" xml:space="preserve"><value>{0} 個修正</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>無法載入修正——請檢查你的連線。</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>暫無可用的修正。</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>使用 GitHub 登入以下載修正。</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>使用 Discord 登入以下載修正。</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>需要登入</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>下載失敗</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>發生錯誤——請重試。</value></data>
@@ -374,8 +374,8 @@
   <data name="Add_Generating" xml:space="preserve"><value>正在產生…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>將 .lua 放入 steam\config\stplug-in——請確保也已新增本體遊戲。這會計入你的每日上限（25/天）。</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>已經有檔案了？</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>使用 GitHub 登入以檢視 DLC 解鎖。</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>使用 GitHub 登入以下載。</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>使用 Discord 登入以檢視 DLC 解鎖。</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>使用 Discord 登入以下載。</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>無法確定此 DLC 的本體遊戲</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>發生錯誤——請檢查你的連線後重試。</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>下載失敗——請檢查你的連線後重試。</value></data>

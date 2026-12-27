@@ -342,15 +342,17 @@ public partial class App : Application
         // Expose the same flow to non-UI callers (the /check-updates HTTP handler).
         RunUpdateFlow = RunUpdateFlowAsync;
 
-        // Settings' own "Sign in with Discord" button → browser OAuth (unchanged).
+        // Settings' GitHub sign-in button → browser OAuth via db.000.moe.
         settingsVm.RequestSignIn = () => main.SignInCommand.ExecuteAsync(null);
 
         // Guests hitting a protected action on other pages → navigate to Settings with context banner.
-        Func<Task> navigateToSignIn = () =>
+        Func<string?, Task> navigateToSignIn = msg =>
         {
             Dispatcher.Invoke(() =>
             {
-                settingsVm.LoginRequiredMessage = LuaToolsGui.Resources.Strings.Settings_LoginRequired;
+                settingsVm.LoginRequiredMessage = string.IsNullOrWhiteSpace(msg)
+                    ? LuaToolsGui.Resources.Strings.Settings_LoginRequired
+                    : msg;
                 window.NavigateToSettings();
             });
             return Task.CompletedTask;

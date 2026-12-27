@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Afmelden</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Bladeren als gast</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Meld je aan om manifesten en DLC-ontgrendelingen te downloaden</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Aanmelden met GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Aanmelden met Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Heb je een code? Voer /login uit in Discord en voer hem hier in.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Inwisselen</value></data>
@@ -332,7 +332,7 @@ Dit verwijdert de .lua-bestanden uit Steam\config\stplug-in.</value></data>
   <data name="Fixes_Count" xml:space="preserve"><value>{0} fixes</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Kon fixes niet laden — controleer je verbinding.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Nog geen fixes beschikbaar.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Meld je aan met GitHub om fixes te downloaden.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Meld je aan met Discord om fixes te downloaden.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Aanmelden vereist</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Download mislukt</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Er is iets misgegaan — probeer opnieuw.</value></data>
@@ -374,8 +374,8 @@ Dit verwijdert de .lua-bestanden uit Steam\config\stplug-in.</value></data>
   <data name="Add_Generating" xml:space="preserve"><value>Genereren…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Plaats de .lua in steam\config\stplug-in — zorg dat de basisgame ook is toegevoegd. Telt mee voor je daglimiet (25/dag).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Heb je de bestanden al?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Meld je aan met GitHub om DLC-ontgrendelingen te bekijken.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Meld je aan met GitHub om te downloaden.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Meld je aan met Discord om DLC-ontgrendelingen te bekijken.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Meld je aan met Discord om te downloaden.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Kon de basisgame voor deze DLC niet bepalen</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Er is iets misgegaan — controleer je verbinding en probeer opnieuw.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Download mislukt — controleer je verbinding en probeer opnieuw.</value></data>

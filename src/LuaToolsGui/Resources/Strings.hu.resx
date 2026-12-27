@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Kijelentkezés</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Böngészés vendégként</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Jelentkezz be a manifestek és DLC-feloldások letöltéséhez</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Bejelentkezés GitHubdal</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Bejelentkezés Discorddal</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Van kódod? Futtasd a /login parancsot a Discordon, és add meg itt.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Beváltás</value></data>
@@ -332,7 +332,7 @@ Ez törli a .lua fájlokat a Steam\config\stplug-in mappából.</value></data>
   <data name="Fixes_Count" xml:space="preserve"><value>{0} javítás</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Nem sikerült betölteni a javításokat — ellenőrizd a kapcsolatot.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Még nincsenek elérhető javítások.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Jelentkezz be GitHubdal a javítások letöltéséhez.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Jelentkezz be Discorddal a javítások letöltéséhez.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Bejelentkezés szükséges</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Letöltés sikertelen</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Hiba történt — próbáld újra.</value></data>
@@ -374,8 +374,8 @@ Ez törli a .lua fájlokat a Steam\config\stplug-in mappából.</value></data>
   <data name="Add_Generating" xml:space="preserve"><value>Generálás…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Tedd a .lua fájlt a steam\config\stplug-in mappába — győződj meg róla, hogy az alapjáték is hozzá van adva. Beleszámít a napi limitedbe (25/nap).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Már megvannak a fájlok?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Jelentkezz be GitHubdal a DLC-feloldások megtekintéséhez.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Jelentkezz be GitHubdal a letöltéshez.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Jelentkezz be Discorddal a DLC-feloldások megtekintéséhez.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Jelentkezz be Discorddal a letöltéshez.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Nem sikerült meghatározni a DLC alapjátékát</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Hiba történt — ellenőrizd a kapcsolatot, és próbáld újra.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Letöltés sikertelen — ellenőrizd a kapcsolatot, és próbáld újra.</value></data>

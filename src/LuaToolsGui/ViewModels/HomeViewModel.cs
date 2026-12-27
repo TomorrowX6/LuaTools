@@ -208,8 +208,17 @@ public partial class HomeViewModel : ObservableObject
     private void RefreshAccount()
     {
         IsSignedIn = _auth.IsSignedIn;
-        AccountStatus = IsSignedIn
-            ? (_auth.DisplayName is { } n ? string.Format(Resources.Strings.Home_SignedInAs, n) : Resources.Strings.Home_SignedIn)
-            : Resources.Strings.Home_BrowsingAsGuest;
+        if (!IsSignedIn)
+        {
+            AccountStatus = Resources.Strings.Home_BrowsingAsGuest;
+            return;
+        }
+
+        var parts = new List<string>(2);
+        if (_auth.IsAzusaSignedIn) parts.Add(_auth.DisplayName ?? "AzusaDB");
+        if (_auth.IsLuaToolsSignedIn) parts.Add(_auth.LuaToolsDisplayName ?? "lua.tools");
+        AccountStatus = parts.Count > 0
+            ? string.Format(Resources.Strings.Home_SignedInAs, string.Join(" · ", parts))
+            : Resources.Strings.Home_SignedIn;
     }
 }

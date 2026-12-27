@@ -88,7 +88,7 @@ public partial class DepotDownloaderService(
     /// manifest Steam already has — they just can't pull new ones. Checked locally so the picker never
     /// needs a request to decide what to grey out.
     /// </summary>
-    public bool CanFetchManifests => !auth.IsGuest;
+    public bool CanFetchManifests => auth.IsLuaToolsSignedIn;
 
     private static readonly string ToolDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LuaToolsGui", "depotdownloader");

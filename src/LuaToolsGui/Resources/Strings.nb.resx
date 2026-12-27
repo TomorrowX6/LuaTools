@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Logg ut</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Surfer som gjest</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Logg inn for å laste ned manifester og DLC-opplåsinger</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Logg inn med GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Logg inn med Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Har du en kode? Kjør /login i Discord og skriv den inn her.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Løs inn</value></data>
@@ -332,7 +332,7 @@ Dette sletter .lua-filene fra Steam\config\stplug-in.</value></data>
   <data name="Fixes_Count" xml:space="preserve"><value>{0} fikser</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Kunne ikke laste fikser — sjekk tilkoblingen din.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Ingen fikser tilgjengelig ennå.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Logg inn med GitHub for å laste ned fikser.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Logg inn med Discord for å laste ned fikser.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Innlogging kreves</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Nedlasting mislyktes</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Noe gikk galt — prøv igjen.</value></data>
@@ -374,8 +374,8 @@ Dette sletter .lua-filene fra Steam\config\stplug-in.</value></data>
   <data name="Add_Generating" xml:space="preserve"><value>Genererer…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Legg .lua-filen i steam\config\stplug-in — sørg for at grunnspillet også er lagt til. Teller mot din daglige grense (25/dag).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Har du allerede filene?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Logg inn med GitHub for å se DLC-opplåsinger.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Logg inn med GitHub for å laste ned.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Logg inn med Discord for å se DLC-opplåsinger.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Logg inn med Discord for å laste ned.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Kunne ikke fastslå grunnspillet for denne DLC-en</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Noe gikk galt — sjekk tilkoblingen din og prøv igjen.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Nedlasting mislyktes — sjekk tilkoblingen din og prøv igjen.</value></data>

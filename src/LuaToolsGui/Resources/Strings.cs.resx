@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Odhlásit se</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Procházení jako host</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Přihlaste se ke stažení manifestů a odemknutí DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Přihlásit se přes GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Přihlásit se přes Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Máte kód? Spusťte /login na Discordu a zadejte ho zde.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Uplatnit</value></data>
@@ -332,7 +332,7 @@ Tím se smažou soubory .lua ze Steam\config\stplug-in.</value></data>
   <data name="Fixes_Count" xml:space="preserve"><value>{0} oprav</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Opravy se nepodařilo načíst — zkontrolujte připojení.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Zatím nejsou k dispozici žádné opravy.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Pro stahování oprav se přihlaste přes GitHub.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Pro stahování oprav se přihlaste přes Discord.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Vyžadováno přihlášení</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Stahování se nezdařilo</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Něco se pokazilo — zkuste to znovu.</value></data>
@@ -374,8 +374,8 @@ Tím se smažou soubory .lua ze Steam\config\stplug-in.</value></data>
   <data name="Add_Generating" xml:space="preserve"><value>Generování…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Umístěte soubor .lua do steam\config\stplug-in — ujistěte se, že je přidána i základní hra. Započítává se do vašeho denního limitu (25/den).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Už soubory máte?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Pro zobrazení odemknutí DLC se přihlaste přes GitHub.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Pro stahování se přihlaste přes GitHub.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Pro zobrazení odemknutí DLC se přihlaste přes Discord.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Pro stahování se přihlaste přes Discord.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Nepodařilo se určit základní hru pro toto DLC</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Něco se pokazilo — zkontrolujte připojení a zkuste to znovu.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Stahování se nezdařilo — zkontrolujte připojení a zkuste to znovu.</value></data>

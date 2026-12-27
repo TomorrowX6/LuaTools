@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Đăng xuất</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Đang duyệt với tư cách khách</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Đăng nhập để tải manifest và mở khóa DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Đăng nhập bằng GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Đăng nhập bằng Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Bạn có mã? Chạy /login trong Discord và nhập vào đây.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Đổi</value></data>
@@ -332,7 +332,7 @@ Thao tác này xóa các tệp .lua khỏi Steam\config\stplug-in.</value></data
   <data name="Fixes_Count" xml:space="preserve"><value>{0} bản sửa lỗi</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Không thể tải bản sửa lỗi — kiểm tra kết nối của bạn.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Chưa có bản sửa lỗi nào.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Đăng nhập bằng GitHub để tải bản sửa lỗi.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Đăng nhập bằng Discord để tải bản sửa lỗi.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Yêu cầu đăng nhập</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Tải xuống thất bại</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Đã xảy ra lỗi — thử lại.</value></data>
@@ -374,8 +374,8 @@ Thao tác này xóa các tệp .lua khỏi Steam\config\stplug-in.</value></data
   <data name="Add_Generating" xml:space="preserve"><value>Đang tạo…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Đặt tệp .lua vào steam\config\stplug-in — đảm bảo trò chơi gốc cũng đã được thêm. Tính vào giới hạn hàng ngày của bạn (25/ngày).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Đã có tệp rồi?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Đăng nhập bằng GitHub để xem các mở khóa DLC.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Đăng nhập bằng GitHub để tải xuống.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Đăng nhập bằng Discord để xem các mở khóa DLC.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Đăng nhập bằng Discord để tải xuống.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Không thể xác định trò chơi gốc cho DLC này</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Đã xảy ra lỗi — kiểm tra kết nối và thử lại.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Tải xuống thất bại — kiểm tra kết nối và thử lại.</value></data>

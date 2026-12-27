@@ -171,6 +171,17 @@ public class StoredAuth
     public string? Role { get; set; }
 }
 
+/// <summary>Persisted (DPAPI-encrypted) Supabase / Discord session for lua.tools sources.</summary>
+public class StoredLuaToolsAuth
+{
+    public string RefreshToken { get; set; } = "";
+    public string AccessToken { get; set; } = "";
+    public DateTimeOffset ExpiresAt { get; set; }
+    public string? DisplayName { get; set; }
+    public string? Email { get; set; }
+    public string? AvatarUrl { get; set; }
+}
+
 /// <summary>Per-source UI metadata.</summary>
 public static class SourceMeta
 {

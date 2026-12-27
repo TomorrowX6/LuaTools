@@ -81,7 +81,7 @@
   <data name="Settings_SignOut" xml:space="preserve"><value>Disconnetti</value></data>
   <data name="Settings_BrowsingAsGuest" xml:space="preserve"><value>Navigazione come ospite</value></data>
   <data name="Settings_GuestHint" xml:space="preserve"><value>Accedi per scaricare i manifest e gli sblocchi dei DLC</value></data>
-  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Accedi con GitHub</value></data>
+  <data name="Settings_SignInDiscord" xml:space="preserve"><value>Accedi con Discord</value></data>
   <data name="Settings_BotCode_Hint" xml:space="preserve"><value>Hai un codice? Esegui /login su Discord e inseriscilo qui.</value></data>
   <data name="Settings_BotCode_Placeholder" xml:space="preserve"><value>A3X9K2</value></data>
   <data name="Settings_BotCode_Redeem" xml:space="preserve"><value>Riscatta</value></data>
@@ -332,7 +332,7 @@ Questo elimina i file .lua da Steam\config\stplug-in.</value></data>
   <data name="Fixes_Count" xml:space="preserve"><value>{0} fix</value></data>
   <data name="Fixes_Err_Load" xml:space="preserve"><value>Impossibile caricare i fix — controlla la tua connessione.</value></data>
   <data name="Fixes_Empty_None" xml:space="preserve"><value>Nessun fix disponibile per ora.</value></data>
-  <data name="Fixes_SignIn" xml:space="preserve"><value>Accedi con GitHub per scaricare i fix.</value></data>
+  <data name="Fixes_SignIn" xml:space="preserve"><value>Accedi con Discord per scaricare i fix.</value></data>
   <data name="Fixes_SignInRequired" xml:space="preserve"><value>Accesso richiesto</value></data>
   <data name="Fixes_Toast_DownloadFailed" xml:space="preserve"><value>Download non riuscito</value></data>
   <data name="Fixes_Toast_DownloadFailed_Body" xml:space="preserve"><value>Qualcosa è andato storto — riprova.</value></data>
@@ -374,8 +374,8 @@ Questo elimina i file .lua da Steam\config\stplug-in.</value></data>
   <data name="Add_Generating" xml:space="preserve"><value>Generazione…</value></data>
   <data name="Add_DlcHint" xml:space="preserve"><value>Metti il .lua in steam\config\stplug-in — assicurati che sia aggiunto anche il gioco base. Conta nel tuo limite giornaliero (25/giorno).</value></data>
   <data name="Add_AlreadyHaveFiles" xml:space="preserve"><value>Hai già i file?</value></data>
-  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Accedi con GitHub per vedere gli sblocchi dei DLC.</value></data>
-  <data name="Add_SignIn_Download" xml:space="preserve"><value>Accedi con GitHub per scaricare.</value></data>
+  <data name="Add_SignIn_Dlc" xml:space="preserve"><value>Accedi con Discord per vedere gli sblocchi dei DLC.</value></data>
+  <data name="Add_SignIn_Download" xml:space="preserve"><value>Accedi con Discord per scaricare.</value></data>
   <data name="Add_Err_BaseGame" xml:space="preserve"><value>Impossibile determinare il gioco base di questo DLC</value></data>
   <data name="Add_Err_Generic" xml:space="preserve"><value>Qualcosa è andato storto — controlla la tua connessione e riprova.</value></data>
   <data name="Add_Err_Download" xml:space="preserve"><value>Download non riuscito — controlla la tua connessione e riprova.</value></data>
